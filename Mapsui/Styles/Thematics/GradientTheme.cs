@@ -139,7 +139,6 @@ public class GradientTheme : BaseStyle, IThemeStyle
 
         var fraction = Fraction(value, instance.Min, instance.Max);
 
-        result.CollisionDetection = min.CollisionDetection;
         result.Enabled = InterpolateBool(min.Enabled, max.Enabled, fraction);
         result.LabelColumn = InterpolateString(min.LabelColumn, max.LabelColumn, fraction);
 

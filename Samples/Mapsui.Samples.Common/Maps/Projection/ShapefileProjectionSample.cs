@@ -119,7 +119,6 @@ public class ShapefileProjectionSample : ISample
         VerticalAlignment = LabelStyle.VerticalAlignmentEnum.Center,
         Offset = new Offset { X = 0, Y = 0 },
         Halo = new Pen { Color = Color.Yellow, Width = 2 },
-        CollisionDetection = true,
         LabelColumn = "NAME"
     };
 

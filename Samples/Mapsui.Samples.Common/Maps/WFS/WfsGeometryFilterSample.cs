@@ -83,7 +83,6 @@ public class WfsGeometryFilterSample : ISample
             MaxVisible = 350,
             Style = new LabelStyle
             {
-                CollisionDetection = false,
                 ForeColor = Color.Black,
                 Font = new Font { FontFamily = "GenericSerif", Size = 10 },
                 HorizontalAlignment = LabelStyle.HorizontalAlignmentEnum.Center,

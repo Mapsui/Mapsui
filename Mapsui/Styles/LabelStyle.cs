@@ -84,7 +84,6 @@ public class LabelStyle : BaseStyle
     {
         Font = new Font { FontFamily = "Verdana", Size = 12 };
         Offset = new Offset { X = 0, Y = 0 };
-        CollisionDetection = false;
         ForeColor = Color.Black;
         BackColor = new Brush { Color = Color.White };
         HorizontalAlignment = HorizontalAlignmentEnum.Center;
@@ -103,7 +102,6 @@ public class LabelStyle : BaseStyle
         Font = new Font(labelStyle.Font);
         Offset = new Offset(labelStyle.Offset);
         RelativeOffset = labelStyle.RelativeOffset != null ? new RelativeOffset(labelStyle.RelativeOffset) : new RelativeOffset();
-        CollisionDetection = labelStyle.CollisionDetection;
         ForeColor = new Color(labelStyle.ForeColor);
         BackColor = labelStyle.BackColor == null ? null : new Brush(labelStyle.BackColor);
         HorizontalAlignment = labelStyle.HorizontalAlignment;
@@ -169,9 +167,10 @@ public class LabelStyle : BaseStyle
     public RelativeOffset RelativeOffset { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets whether Collision Detection is enabled for the labels.
-    /// If set to true, label collision will be tested.
+    /// Has no effect: no renderer reads this property, so labels are never tested for collision.
+    /// It was inherited from SharpMap and will be removed in a future major version.
     /// </summary>
+    [Obsolete("Has no effect: no renderer reads this property. It will be removed in a future major version.")]
     public bool CollisionDetection { get; set; }
 
     /// <summary>
