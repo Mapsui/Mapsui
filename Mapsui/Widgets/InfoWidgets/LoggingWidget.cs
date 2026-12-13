@@ -42,11 +42,18 @@ public class LoggingWidget : TextBoxWidget
     public static ActiveMode ShowLoggingInMap { get; set; } = ActiveMode.OnlyInDebugMode;
 
     /// <summary>
+    /// True if the widget should collect and show log entries, based on <see cref="BaseWidget.Enabled"/>
+    /// and <see cref="ShowLoggingInMap"/>. Renderers should check this instead of only Enabled, because
+    /// entries logged before ShowLoggingInMap was changed may still be in the queue.
+    /// </summary>
+    public bool IsActive => GetIsActive(Enabled, ShowLoggingInMap);
+
+    /// <summary>
     ///  Event handler for logging
     /// </summary>
     public void Log(LogLevel level, string description, Exception? exception)
     {
-        if (!GetIsActive(Enabled, ShowLoggingInMap))
+        if (!IsActive)
             return;
 
         if (LogLevelFilter < level)
