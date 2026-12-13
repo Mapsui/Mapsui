@@ -29,7 +29,7 @@ public class LoggingWidgetRenderer : ISkiaWidgetRenderer, IDisposable
     {
         var loggingWidget = (LoggingWidget)widget;
 
-        if (!loggingWidget.Enabled)
+        if (!loggingWidget.IsActive)
             return;
 
         UpdateSettings(loggingWidget);
