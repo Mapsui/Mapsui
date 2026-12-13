@@ -103,7 +103,6 @@ public class ShapefileSample : ISample
         VerticalAlignment = LabelStyle.VerticalAlignmentEnum.Center,
         Offset = new Offset { X = 0, Y = 0 },
         Halo = new Pen { Color = Color.DimGray, Width = 1 },
-        CollisionDetection = true,
         LabelColumn = "NAME"
     };
 
