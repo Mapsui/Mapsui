@@ -109,6 +109,7 @@ Before making code changes, use the validation assessment in `AGENTS.md`. Load t
 | `.agents/skills/create-pull-request/SKILL.md` | When opening a pull request — covers title prefix conventions, PR type label selection, and the correct tool to use |
 | `.agents/skills/regression-tests/SKILL.md` | When working with rendering regression tests: running, updating references, diagnosing failures, or adding experimental-renderer samples |
 | `.agents/skills/richtextkit/SKILL.md` | When implementing text rendering features involving word wrap, BiDi/RTL, emoji, font fallback, or multi-style text blocks |
+| `.agents/skills/status/SKILL.md` | When the maintainer asks for the project status: recent and in-progress work, what is unreleased and what release it calls for, CI health on main |
 
 ## Documentation
 - Update README or docs when behavior changes or new features are added.
