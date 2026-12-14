@@ -59,7 +59,11 @@ Use an imperative title under approximately 72 characters:
 | `test:` | `PR type: ✅ Tests` | Test-only changes |
 | `docs:` | `PR type: 📝 Documentation` | Documentation changes |
 
-Use `feat:`, not `feature:`. Add `☢️ Experimental` only when users must opt into an experimental package or mode.
+Use `feat:`, not `feature:`.
+
+Mark a breaking change with `!` after the prefix, for example `update!: Compile against SkiaSharp 4` or `feat!: Make MapControl non-disposable`. A change is breaking when existing user code can stop compiling or behave differently, including a required major dependency update. The label stays the same. The merge commit keeps the PR title, so the mark is readable from git history; the status skill uses it to decide what kind of release comes next.
+
+Add `☢️ Experimental` only when users must opt into an experimental package or mode.
 
 ## Create a normal PR
 
