@@ -6,6 +6,8 @@ description: Mapsui's development roadmap: the options under consideration for M
 # Roadmap 
 *Updated November 2026*
 
+These are directions Mapsui may take, not promises. There are no dates: work happens as time allows, and what goes into a release is decided when it is ready.
+
 ## Mapsui 6 options
 
 - [ ] Two step rendering. In the draw loop only draw Skia objects, create Skia objects in an earlier step https://github.com/Mapsui/Mapsui/issues/1448
