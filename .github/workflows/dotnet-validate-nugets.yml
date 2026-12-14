@@ -53,12 +53,13 @@ jobs:
     # Forks have no release tags, so `git describe --tags` yields an empty version and the pack step
     # fails with MSB4044. Fall back to a placeholder so this is runnable on a fork; upstream, where
     # the tags exist, it resolves to the real version exactly as before. This job runs on Windows,
-    # so the step is PowerShell rather than the bash form used in dotnet.yml.
+    # so the step is PowerShell rather than the bash form used in dotnet.yml. The placeholder is above every
+    # release because the samples reference VecTiles.Mapsui, which requires Mapsui 5.2 or later.
     - name: Determine package version
       shell: pwsh
       run: |
         $version = git describe --tags 2>$null
-        if ([string]::IsNullOrWhiteSpace($version)) { $version = '0.0.1-fork' }
+        if ([string]::IsNullOrWhiteSpace($version)) { $version = '6.0.0-fork' }
         "PACKAGE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
         $LASTEXITCODE = 0
     - name: Build nuget packages

@@ -10,6 +10,11 @@
 
   <ItemGroup>
     <PackageReference Include="SkiaSharp" />
+    <!-- Referenced directly so the package carries the HarfBuzzSharp of our SkiaSharp release. Otherwise apps
+         resolve the older HarfBuzzSharp that Svg.Skia and RichTextKit declare, next to a newer SkiaSharp. -->
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
     <PackageReference Include="Svg.Skia" />
     <PackageReference Include="Topten.RichTextKit" />
   </ItemGroup>

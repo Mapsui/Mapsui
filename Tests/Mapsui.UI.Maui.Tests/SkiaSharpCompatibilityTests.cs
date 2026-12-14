@@ -37,12 +37,13 @@ public class SkiaSharpCompatibilityTests
     [Test]
     public void RichTextKitCalloutRunsWithSkiaSharp4AndMatchingHarfBuzz()
     {
-        // SkiaSharp 4 needs the HarfBuzzSharp 14 release train; RichTextKit itself still declares the 2.x one.
+        // SkiaSharp 4.158 ships with HarfBuzzSharp 15, while Svg.Skia and RichTextKit declare 14.x. The renderers
+        // reference HarfBuzzSharp directly so that apps, which this test also runs as, get the matching release.
         var harfBuzzVersion = typeof(HarfBuzzSharp.Buffer).Assembly
             .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
         Assert.That(harfBuzzVersion, Is.Not.Null);
-        Assert.That(harfBuzzVersion, Does.StartWith("14."));
+        Assert.That(harfBuzzVersion, Does.StartWith("15."));
 
         using var renderService = new RenderService();
         using var picture = CalloutStyleRenderer.CreateCalloutContent(new CalloutStyle
