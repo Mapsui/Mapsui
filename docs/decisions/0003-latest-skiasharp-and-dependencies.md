@@ -5,7 +5,7 @@ status: accepted
 
 # 0003: Latest SkiaSharp and related dependencies
 
-Status: accepted for Mapsui 5.4. Supersedes [0002](0002-skiasharp-4-minimum-version.md) on the version choice; its other points (SkiaSharp 4, `SKPathBuilder`, no version overrides, Avalonia 11 and MAUI 8 removed) stand.
+Status: accepted for Mapsui 5.4. Supersedes [0002](0002-skiasharp-4-minimum-version.md) on the version choice; its other points (SkiaSharp 4, `SKPathBuilder`, Avalonia 11 and MAUI 8 removed) stand. Its rule that projects do not override versions keeps one exception, the samples that include VecTiles.NET (see below).
 
 ## Context
 
