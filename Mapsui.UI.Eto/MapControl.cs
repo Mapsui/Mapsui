@@ -111,7 +111,7 @@ public partial class MapControl : SkiaDrawable, IMapControl
 
         var canvas = e.Surface.Canvas;
         canvas.Scale(pixelDensity, pixelDensity);
-        _renderController?.Render(canvas);
+        _renderController?.RenderToScaledCanvas(canvas, pixelDensity);
     }
 
     protected override void Dispose(bool disposing)

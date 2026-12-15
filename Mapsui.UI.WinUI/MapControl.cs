@@ -44,7 +44,7 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
         Background = new SolidColorBrush(Colors.White); // DON'T REMOVE! Touch events do not work without a background
 
-        _renderControl = RenderControl.CreateControl(this, canvas => _renderController?.Render(canvas));
+        _renderControl = RenderControl.CreateControl(this, canvas => _renderController?.RenderToScaledCanvas(canvas, GetPixelDensity()));
         Children.Add(_renderControl);
 
         // The Canvas needs to be first set before calling the Shared Constructor or else it crashes in the InvalidateCanvas

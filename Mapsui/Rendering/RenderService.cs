@@ -49,6 +49,21 @@ public sealed class RenderService : IDisposable
     // GL paint event; null when CPU rendering is in use.
     public object? GpuContext { get; set; }
 
+    /// <summary>
+    /// The number of device pixels per device-independent unit of the display the map is drawn on. The
+    /// MapControl sets it before every frame; it is 1 until the first frame and on platforms that do not
+    /// report it.
+    /// </summary>
+    /// <remarks>
+    /// The canvas a renderer receives is already set up to draw in device-independent units, so drawing code
+    /// does not need this value. It is for renderers that rasterize to an offscreen image and need that image
+    /// at display resolution. Do not derive that from the canvas matrix: on some platforms, such as Uno, the
+    /// display scale is applied after the drawing is recorded and is not visible in the matrix.
+    /// It describes the display, not the image being produced: rendering to a bitmap, as
+    /// <c>RenderToBitmapStream</c> and <c>GetSnapshot</c> do with their own pixel density, does not change it.
+    /// </remarks>
+    public float PixelDensity { get; set; } = 1;
+
     public DrawableImageCache DrawableImageCache { get; }
     public VectorCache VectorCache { get; }
     /// <summary>

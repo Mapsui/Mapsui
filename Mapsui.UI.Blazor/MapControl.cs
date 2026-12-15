@@ -112,7 +112,8 @@ public partial class MapControl : ComponentBase, IMapControl
             SharedOnSizeChanged(info.Width, info.Height);
             _ = UpdateBoundingRectAsync(); // Update bounding rect for touch
         }
-        _renderController?.Render(canvas);
+        // The views have IgnorePixelScaling set, so SkiaSharp has already scaled the canvas.
+        _renderController?.RenderToScaledCanvas(canvas, GetPixelDensity());
     }
 
     private void OnLoadComplete() => Catch.Exceptions(InitializingInteropAsync);
