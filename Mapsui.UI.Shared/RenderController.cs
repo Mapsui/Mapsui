@@ -161,11 +161,21 @@ public sealed class RenderController : IDisposable
     /// If <paramref name="pixelDensity"/> is <see langword="null"/> the view is not yet laid out;
     /// the render is skipped but the invalidation loop is still unblocked so it can retry later.
     /// </summary>
-    public void Render(object canvas, float? pixelDensity)
+    public void Render(object canvas, float? pixelDensity) => Render(canvas, pixelDensity, pixelDensity);
+
+    /// <summary>
+    /// Renders the map to a canvas that needs no scaling here, because the platform has scaled it already or
+    /// scales the drawing afterwards (Avalonia, Blazor, Uno). <paramref name="pixelDensity"/> is only passed on
+    /// to the renderers through <see cref="RenderService.PixelDensity"/>; if it is <see langword="null"/> or
+    /// not positive, the previous value is kept.
+    /// </summary>
+    public void RenderToScaledCanvas(object canvas, float? pixelDensity) => Render(canvas, 1f, pixelDensity);
+
+    private void Render(object canvas, float? canvasScale, float? pixelDensity)
     {
         try
         {
-            if (pixelDensity is null)
+            if (canvasScale is null)
                 return;
             if (_mapRenderer is null)
                 return;
@@ -186,7 +196,9 @@ public sealed class RenderController : IDisposable
             _stopwatch.Restart();
             _timestampStartDraw = GetTimestampInMilliseconds();
 
-            ((SKCanvas)canvas).Scale(pixelDensity.Value, pixelDensity.Value);
+            ((SKCanvas)canvas).Scale(canvasScale.Value, canvasScale.Value);
+            if (pixelDensity is > 0)
+                map.RenderService.PixelDensity = pixelDensity.Value;
 
             // Apply pending layer state and advance animations before taking the pending refresh, so that a
             // redraw they request is part of this frame. Their RefreshGraphics calls also signalled the loop;
@@ -221,9 +233,10 @@ public sealed class RenderController : IDisposable
     /// <summary>
     /// Renders the map to the given canvas without applying any pixel density scaling.
     /// Use this overload from platforms that apply DPI scaling before providing the canvas
-    /// (e.g. Avalonia), or from callers that have already scaled the canvas.
+    /// (e.g. Avalonia), or from callers that have already scaled the canvas. Prefer
+    /// <see cref="RenderToScaledCanvas"/> when the pixel density of the display is known.
     /// </summary>
-    public void Render(object canvas) => Render(canvas, 1f);
+    public void Render(object canvas) => Render(canvas, 1f, null);
 
     private static int GetTimestampInMilliseconds()
     {

@@ -201,6 +201,8 @@ public partial class MapControl : UserControl, IMapControl, IDisposable
     {
         _drawOperation ??= new MapsuiCustomDrawOperation(new Rect(0, 0, Bounds.Width, Bounds.Height), _renderController, ctx => Map.RenderService.GpuContext = ctx);
         _drawOperation.Bounds = new Rect(0, 0, Bounds.Width, Bounds.Height);
+        // Read here, on the UI thread: the draw operation runs on the render thread, which may not walk the visual tree.
+        _drawOperation.PixelDensity = GetPixelDensity();
         context.Custom(_drawOperation);
     }
 
@@ -253,11 +255,13 @@ public partial class MapControl : UserControl, IMapControl, IDisposable
             setGpuContext(lease.GrContext);
             var canvas = lease.SkCanvas;
             canvas.Save();
-            _renderController?.Render(canvas);
+            _renderController?.RenderToScaledCanvas(canvas, PixelDensity);
             canvas.Restore();
         }
 
         public Rect Bounds { get; set; } = bounds;
+
+        public float? PixelDensity { get; set; }
 
         public bool HitTest(Point p)
         {

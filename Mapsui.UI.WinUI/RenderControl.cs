@@ -149,14 +149,14 @@ partial class SKCanvasElementRenderControl : RenderControl
 
         protected override void RenderOverride(SKCanvas canvas, Size area)
         {
-            if (_parent.GetPixelDensity() is { } pixelDensity)
-            {
-                canvas.Scale(pixelDensity);
-            }
+            // Uno hands over a canvas in device-independent units and applies the display scale itself, either
+            // in the canvas matrix or when it replays the recorded drawing. So the canvas is not scaled here.
             _parent.RenderCallback(canvas);
         }
     }
 
-    public override float? GetPixelDensity() => 1;
+    // Not used to scale the canvas (see RenderOverride). It sizes snapshots and tells renderers the display
+    // resolution, which they cannot read from Uno's canvas. Before the control is loaded there is no XamlRoot.
+    public override float? GetPixelDensity() => (float)(XamlRoot?.RasterizationScale ?? 1);
 }
 #endif
