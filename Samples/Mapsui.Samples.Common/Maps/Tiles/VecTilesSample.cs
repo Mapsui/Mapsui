@@ -13,8 +13,8 @@ namespace Mapsui.Samples.Common.Maps.Tiles;
 
 /// <summary>
 /// Vector tiles rendered by VecTiles.NET (https://github.com/charlenni/VecTiles.NET), styled with a
-/// MapLibre style file. VecTiles.NET is a separate project with its own NuGet packages; it targets
-/// net10.0 only, so this sample is only in the net10.0 build of the samples.
+/// MapLibre style file. VecTiles.NET is a separate project with its own NuGet packages; this
+/// sample is only in the net10.0 build of the samples, see the comment in Mapsui.Samples.Common.csproj.
 /// </summary>
 public sealed class VecTilesSample : ISample
 {
@@ -26,12 +26,13 @@ public sealed class VecTilesSample : ISample
 
     public async Task<Map> CreateMapAsync()
     {
-        // The constructor waits for the style download, which the single-threaded browser runtime cannot do.
+        // VecTiles.NET 0.6.0 could not run on the single-threaded browser runtime. 0.6.1 loads the style
+        // asynchronously, but has not been tested there yet.
         if (OperatingSystem.IsBrowser())
             return CreateNotSupportedMap();
 
-        // The constructor downloads the style file and waits for it, so keep it off the calling thread.
-        var tileSource = await Task.Run(() => new MLRenderedTileSource(_styleUrl));
+        // Use CreateAsync, not the constructor: the constructor blocks until the style file is downloaded.
+        var tileSource = await MLRenderedTileSource.CreateAsync(_styleUrl);
         var tileLayer = new RenderedTileLayer(tileSource) { Name = "VecTiles" };
 
         var map = new Map();
@@ -55,7 +56,7 @@ public sealed class VecTilesSample : ISample
         var map = new Map();
         map.Widgets.Add(new TextBoxWidget
         {
-            Text = "VecTiles.NET 0.6 loads its style synchronously, which does not work in the browser.",
+            Text = "The VecTiles.NET sample is not available in the browser yet.",
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             Padding = new MRect(8),
