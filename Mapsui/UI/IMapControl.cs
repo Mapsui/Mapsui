@@ -20,7 +20,12 @@ public interface IMapControl : IDisposable
 
     void Unsubscribe();
 
-    void OpenInBrowser(string url);  // Todo: Perhaps remove. This is only to force the platform specific implementation
+    /// <summary>
+    /// Opens the url in the browser with the platform specific implementation. The MapControl passes this
+    /// method to widgets through <see cref="Widgets.WidgetEventArgs.OpenInBrowser"/>.
+    /// </summary>
+    /// <param name="url">The url to open.</param>
+    void OpenInBrowser(string url);
 
     /// <summary>
     /// Returns the number of pixels per device independent unit

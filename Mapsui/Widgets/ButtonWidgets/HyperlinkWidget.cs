@@ -1,5 +1,4 @@
 ﻿using Mapsui.Logging;
-using Mapsui.Utilities;
 
 namespace Mapsui.Widgets.ButtonWidgets;
 
@@ -26,7 +25,7 @@ public class HyperlinkWidget : ButtonWidget
             return;
         }
 
-        PlatformUtilities.OpenInBrowser(Url);
+        e.OpenInBrowser(Url);
         e.Handled = true;
     }
 }
