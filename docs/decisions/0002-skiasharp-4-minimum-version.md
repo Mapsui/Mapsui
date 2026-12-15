@@ -1,11 +1,11 @@
 ---
 title: "0002: SkiaSharp 4 and its minimum version"
-status: accepted
+status: superseded
 ---
 
 # 0002: SkiaSharp 4 and its minimum version
 
-Status: accepted for Mapsui 5.4.
+Status: accepted for Mapsui 5.4; its version choice is superseded by [0003](0003-latest-skiasharp-and-dependencies.md).
 
 ## Context
 

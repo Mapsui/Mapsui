@@ -25,6 +25,11 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <NoWarn>$(NoWarn),1573,1591,1712</NoWarn>
     <MauiVersion>9.0.120</MauiVersion>
+    <!-- Builds outside the release workflows (local, CI, website) would otherwise get the SDK default 1.0.0.0.
+         Packages built against a released Mapsui, such as VecTiles.Mapsui, then fail to load next to it because
+         they ask for a higher assembly version. The release workflows pass -p:Version, which overrides this.
+         Raise it to the next major version once that major version is released. -->
+    <Version Condition="'$(Version)' == ''">6.0.0-dev</Version>
   </PropertyGroup>
 
   <!--Package Icon Include -->

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
     <Authors>Mapsui Contributers</Authors>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!--For Debugging Source Generated Files uncomment the line below-->
@@ -220,6 +220,19 @@
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="BruTile.MbTiles" />
     <PackageReference Include="VexTile.TileSource.Mvt" />
+  </ItemGroup>
+
+  <!--
+    VecTiles.NET targets net10.0 only, so its samples are only in the net10.0 build. It needs SkiaSharp 4.159.0,
+    one release above Mapsui's own (see Directory.Packages.props), so this build raises the central versions,
+    as an app that uses VecTiles.NET would.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <SkiaSharpVersion>4.159.0</SkiaSharpVersion>
+    <HarfBuzzSharpVersion>15.0.0.100</HarfBuzzSharpVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="VecTiles.Mapsui" />
   </ItemGroup>
 
   <ItemGroup>
