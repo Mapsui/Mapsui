@@ -223,14 +223,9 @@
   </ItemGroup>
 
   <!--
-    VecTiles.NET targets net10.0 only, so its samples are only in the net10.0 build. It needs SkiaSharp 4.159.0,
-    one release above Mapsui's own (see Directory.Packages.props), so this build raises the central versions,
-    as an app that uses VecTiles.NET would.
+    VecTiles.NET supports net9.0 too, but its samples are only in the net10.0 build: it needs sqlite-net-pcl 1.11,
+    and the Blazor sample (net9.0) has to stay on 1.9 (see Mapsui.Samples.Blazor.csproj).
   -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <SkiaSharpVersion>4.159.0</SkiaSharpVersion>
-    <HarfBuzzSharpVersion>15.0.0.100</HarfBuzzSharpVersion>
-  </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="VecTiles.Mapsui" />
   </ItemGroup>
