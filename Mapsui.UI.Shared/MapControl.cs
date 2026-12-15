@@ -102,10 +102,42 @@ public partial class MapControl : INotifyPropertyChanged, IDisposable
 
     private void SharedConstructor()
     {
-        PlatformUtilities.SetOpenInBrowserFunc(OpenInBrowser);
+        RegisterForOpenInBrowser(this);
         Map = new Map();
         System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance); // Mapsui.Rendering.Skia use Mapsui.Nts where GetDbaseLanguageDriver need encoding providers
         _renderController = new(() => Map, InvalidateCanvas);
+    }
+
+    // The MapControls that PlatformUtilities.OpenInBrowser can use, oldest first. They are held through weak
+    // references, because a static reference would keep a MapControl from being garbage collected (#3297).
+    private static readonly List<WeakReference<MapControl>> _openInBrowserControls = [];
+
+    private static void RegisterForOpenInBrowser(MapControl mapControl)
+    {
+        lock (_openInBrowserControls)
+        {
+            _openInBrowserControls.RemoveAll(r => !r.TryGetTarget(out _));
+            _openInBrowserControls.Add(new WeakReference<MapControl>(mapControl));
+        }
+        PlatformUtilities.SetOpenInBrowserFunc(OpenInBrowserWithNewestControl);
+    }
+
+    /// <summary>
+    /// Opens the url with the most recently created MapControl that still exists.
+    /// </summary>
+    private static void OpenInBrowserWithNewestControl(string url)
+    {
+        MapControl? newestControl = null;
+        lock (_openInBrowserControls)
+        {
+            for (var i = _openInBrowserControls.Count - 1; i >= 0 && newestControl is null; i--)
+                _openInBrowserControls[i].TryGetTarget(out newestControl);
+        }
+
+        if (newestControl is null)
+            Logger.Log(LogLevel.Warning, $"Could not open '{url}' because no MapControl exists anymore.");
+        else
+            newestControl.OpenInBrowser(url);
     }
 
     private void SharedOnSizeChanged(double width, double height)
@@ -418,7 +450,7 @@ public partial class MapControl : INotifyPropertyChanged, IDisposable
 
     private bool OnWidgetTapped(ScreenPosition screenPosition, MPoint worldPosition, GestureType gestureType, bool shiftPressed)
     {
-        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, gestureType, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync);
+        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, gestureType, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync, OpenInBrowser);
 
         var touchedWidgets = WidgetInput.GetWidgetsAtPosition(screenPosition, Map);
         foreach (var widget in touchedWidgets)
@@ -434,7 +466,7 @@ public partial class MapControl : INotifyPropertyChanged, IDisposable
 
     private bool OnWidgetPointerPressed(ScreenPosition screenPosition, MPoint worldPosition, bool shiftPressed)
     {
-        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, GestureType.Press, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync);
+        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, GestureType.Press, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync, OpenInBrowser);
         
         foreach (var widget in WidgetInput.GetWidgetsAtPosition(screenPosition, Map))
         {
@@ -449,7 +481,7 @@ public partial class MapControl : INotifyPropertyChanged, IDisposable
 
     private bool OnWidgetPointerMoved(ScreenPosition screenPosition, MPoint worldPosition, GestureType gestureType, bool shiftPressed)
     {
-        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, gestureType, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync);
+        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, gestureType, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync, OpenInBrowser);
 
         foreach (var widget in WidgetInput.GetWidgetsAtPosition(screenPosition, Map))
         {
@@ -462,7 +494,7 @@ public partial class MapControl : INotifyPropertyChanged, IDisposable
 
     private bool OnWidgetPointerReleased(ScreenPosition screenPosition, MPoint worldPosition, bool shiftPressed)
     {
-        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, GestureType.Release, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync);
+        var eventArgs = new WidgetEventArgs(screenPosition, worldPosition, GestureType.Release, Map, shiftPressed, GetMapInfo, GetRemoteMapInfoAsync, OpenInBrowser);
         
         foreach (var widget in WidgetInput.GetWidgetsAtPosition(screenPosition, Map))
         {
