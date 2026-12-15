@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://visualci.com/visualci.schema.json
+# Local VisualCI (trial): compares the renders of the map regression tests with the committed
+# reference images and comments on the pull request with what changed. No VisualCI account or
+# service is involved. See https://visualci.com/docs/local/
+local:
+  snapshots:
+    # The regression tests write a render of every sample to GeneratedRegression. Not `complete`:
+    # OriginalRegression also holds references of samples the tests exclude.
+    - new: "Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Resources/Images/GeneratedRegression/{path}"
+      reference: "Tests/Mapsui.Rendering.Skia.Tests/Resources/Images/OriginalRegression/{path}"

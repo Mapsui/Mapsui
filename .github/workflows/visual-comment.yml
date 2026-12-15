@@ -1,0 +1,31 @@
+name: Visual comment
+
+# Comments on pull requests from forks with what the Build workflow's visual review found. A fork's run
+# has a read-only token, so it only uploads its results; this workflow runs in this repository after it,
+# with write access. It checks out only this repository's own commit and never runs the fork's code:
+# VisualCI's action downloads the results artifact and checks its paths against visualci.yml.
+# https://visualci.com/docs/local/github-actions/#pull-requests-from-forks
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name != github.repository
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write # the comment's images, on the visualci-images branch
+      pull-requests: write # the comment
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: DocSpring/visualci-action@f9656ec8b0766ccdf45ca511b3bddcb230890b4d # v1.0.56
+      with:
+        mode: local
+        name: map-regression

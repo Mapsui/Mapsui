@@ -268,5 +268,42 @@ jobs:
       run: dotnet test Tests/Mapsui.Nts.Tests/bin/Debug/net9.0/Mapsui.Nts.Tests.dll --blame-hang-timeout:60s
     - name: Run Mapsui.Rendering.Skia.Tests
       run: dotnet test Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Mapsui.Rendering.Skia.Tests.dll --blame-hang-timeout:60s
+    # The renders, for the visual review job. Also when the tests failed: that is when they matter most.
+    - name: Upload regression renders
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: regression-renders
+        path: Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Resources/Images/GeneratedRegression/
+        if-no-files-found: ignore
     - name: Run Mapsui.UI.Maui.Tests
       run: dotnet test Tests/Mapsui.UI.Maui.Tests/bin/Debug/net9.0-windows10.0.19041.0/Mapsui.UI.Maui.Tests.dll --blame-hang-timeout:60s
+
+  # Local VisualCI (trial): compares the Windows job's renders with the committed reference images and
+  # comments on the pull request with what changed, side by side. Nothing is sent to VisualCI; the
+  # comment's images go on the visualci-images branch. The comparison runs here, in a job of its own, so
+  # the jobs that build and run the code keep a read-only token. https://visualci.com/docs/local/
+  visualReview:
+    needs: winBuild
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # the comment's images, on the visualci-images branch
+      pull-requests: write # the comment
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Download regression renders
+      id: renders
+      continue-on-error: true # The Windows job stopped before the tests wrote any renders.
+      uses: actions/download-artifact@v4
+      with:
+        name: regression-renders
+        path: Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Resources/Images/GeneratedRegression/
+    - name: Compare the renders with the reference images
+      if: ${{ steps.renders.outcome == 'success' }}
+      uses: DocSpring/visualci-action@f9656ec8b0766ccdf45ca511b3bddcb230890b4d # v1.0.56
+      with:
+        mode: local
+        name: map-regression
