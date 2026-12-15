@@ -37,6 +37,12 @@ abstract partial class RenderControl : Microsoft.UI.Xaml.Controls.UserControl
     public abstract void InvalidateRender();
 
     public abstract float? GetPixelDensity();
+
+    /// <summary>
+    /// The number of device pixels per device-independent unit of the display, for
+    /// <see cref="Mapsui.Rendering.RenderService.PixelDensity"/>.
+    /// </summary>
+    public virtual float? GetDisplayPixelDensity() => GetPixelDensity();
 }
 
 #if !__UNO_WINUI__
@@ -155,8 +161,11 @@ partial class SKCanvasElementRenderControl : RenderControl
         }
     }
 
-    // Not used to scale the canvas (see RenderOverride). It sizes snapshots and tells renderers the display
-    // resolution, which they cannot read from Uno's canvas. Before the control is loaded there is no XamlRoot.
-    public override float? GetPixelDensity() => (float)(XamlRoot?.RasterizationScale ?? 1);
+    // Always 1 on Uno. MapControl.GetPixelDensity, the size of snapshots and the tap tolerance depend on it, so
+    // returning the display scale here would be a behaviour change. Renderers get that from the method below.
+    public override float? GetPixelDensity() => 1;
+
+    // Renderers cannot read the display scale from Uno's canvas. Before the control is loaded there is no XamlRoot.
+    public override float? GetDisplayPixelDensity() => (float?)XamlRoot?.RasterizationScale;
 }
 #endif
