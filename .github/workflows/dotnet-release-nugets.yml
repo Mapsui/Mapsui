@@ -1,27 +1,73 @@
-name: Release Nugets
+# Releases Mapsui: checks the release, builds and tests it, waits for approval, then creates the tag, publishes the
+# packages to nuget.org and publishes the GitHub release. See docs/general/markdown/releasing.md.
+#
+# Keep this file name: the Trusted Publishing policy on nuget.org refers to it.
+name: Release
+
+run-name: ${{ inputs.publish && 'Release' || 'Check release' }} ${{ inputs.version }} from ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
     inputs:
-      release_nugets:
-        description: 'release to nuget.org'
+      version:
+        description: 'Version to release, for example 6.2.0 or 6.2.0-beta.1'
         required: true
-        type: boolean 
+        type: string
+      publish:
+        description: 'Publish, after approval. Leave unchecked to only check and build.'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
-  id-token: write # Required for NuGet Trusted Publishing (OIDC token exchange).
 
 jobs:
-  build:
+  check:
+    name: Check release notes and labels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # GitHub requires this for generating release notes, even though nothing is written.
+      issues: read
+      pull-requests: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        filter: tree:0
 
+    - name: Check
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        $report = ./Scripts/CheckRelease.ps1 -Version $env:VERSION -Commit $env:GITHUB_SHA -Branch $env:GITHUB_REF_NAME `
+          -Repository $env:GITHUB_REPOSITORY -OutputFolder release
+        $checkExitCode = $LASTEXITCODE
+        $report | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+        if ($checkExitCode -ne 0) {
+          Write-Output '::error title=Not ready to release::See the list on the summary page of this run. After fixing it, choose Re-run failed jobs.'
+        }
+        exit $checkExitCode
+
+    - name: Upload release notes
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-notes
+        path: release
+        # Re-running this job after fixing a label produces new notes.
+        overwrite: true
+
+  # Runs next to the check, so that the packages are being built while the release notes are reviewed.
+  build:
+    name: Build and test packages
+    runs-on: windows-latest
     env:
       SOLUTION: 'Mapsui.Release.slnf'
       # C: has ~26 GB free on Windows runners, less than the workloads plus the NuGet cache need; D: has ~200 GB.
       NUGET_PACKAGES: D:/nuget/packages
-
-    runs-on: windows-latest
-
+      VERSION: ${{ inputs.version }}
     steps:
     - uses: actions/checkout@v4
       with:
@@ -43,41 +89,93 @@ jobs:
            9.0.3xx
            8.0.x
 
-    # The version tag needs to be set before the release. If not if will fail on nuget publish.
-    - name: Set VERSION_OF_RELEASE to last tag
-      run: |
-        echo ("VERSION_OF_RELEASE=" + $(git describe --tags --abbrev=0)) >> $env:GITHUB_ENV
-        echo $VERSION_OF_RELEASE
-
     - name: install workloads
       run: dotnet workload install maui macos android ios maccatalyst wasm-tools wasm-tools-net9 wasm-tools-net8
 
+    # The version argument overrides the version in the Directory.Build.props.
     - name: Build
-      run: dotnet build ${{ env.SOLUTION }} --configuration Release --verbosity normal -p:Version=${{ env.VERSION_OF_RELEASE }}
+      run: dotnet build $env:SOLUTION --configuration Release --verbosity normal "-p:Version=$env:VERSION"
 
     - name: Test
-      run: dotnet test ${{ env.SOLUTION }} --configuration Release --verbosity normal -p:Version=${{ env.VERSION_OF_RELEASE }}
-      
+      run: dotnet test $env:SOLUTION --configuration Release --verbosity normal "-p:Version=$env:VERSION"
+
     - name: Pack
-      # The version argument overrides the version in the Directory.Build.props.
-      run: dotnet pack ${{ env.SOLUTION }} --configuration Release /p:Version=${{ env.VERSION_OF_RELEASE }} -o nugets
+      run: dotnet pack $env:SOLUTION --configuration Release "-p:Version=$env:VERSION" -o nugets
 
     - name: Upload nugets
       uses: actions/upload-artifact@v4
       with:
-      # Upload the 'nugets' folder as artifact
         name: packages
-        path: nugets/*.nupkg
+        # The symbol packages are needed too: the publish job pushes them together with the packages.
+        path: |
+          nugets/*.nupkg
+          nugets/*.snupkg
+        if-no-files-found: error
+        overwrite: true
+
+  publish:
+    name: Publish
+    if: ${{ inputs.publish }}
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    # This environment requires the maintainer's approval, so the job waits until the release has been reviewed.
+    environment: release
+    permissions:
+      contents: write # For the tag and the GitHub release.
+      id-token: write # Required for NuGet Trusted Publishing (OIDC token exchange).
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+    - name: Setup .NET 10 SDK
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.4xx
+
+    - name: Download packages
+      uses: actions/download-artifact@v4
+      with:
+        name: packages
+        path: nugets
+
+    - name: Download release notes
+      uses: actions/download-artifact@v4
+      with:
+        name: release-notes
+        path: release
 
     # Trusted Publishing: exchanges a GitHub OIDC token for a short-lived
     # nuget.org API key, using the trust policy configured on nuget.org.
+    # It comes before the tag, so that a login problem does not leave a tag without packages.
     - name: NuGet login (Trusted Publishing)
-      if: ${{ inputs.release_nugets }}
       uses: NuGet/login@v1
       id: nuget-login
       with:
         user: pauldendulk
 
-    - name: Release NuGets
-      if: ${{ inputs.release_nugets }}
-      run: dotnet nuget push "nugets\**\*.nupkg" --source "https://api.nuget.org/v3/index.json" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+    # The steps below can all be repeated, so Re-run failed jobs finishes a release that stopped halfway.
+    - name: Create tag
+      run: |
+        existing="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$VERSION" --jq ".[] | select(.ref == \"refs/tags/$VERSION\") | .object.sha")"
+        if [[ -z "$existing" ]]; then
+          gh api "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$VERSION" -f "sha=$GITHUB_SHA" --silent
+        elif [[ "$existing" != "$GITHUB_SHA" ]]; then
+          echo "::error::Tag $VERSION already exists on another commit ($existing)."
+          exit 1
+        fi
+
+    - name: Publish packages to nuget.org
+      env:
+        NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+      run: dotnet nuget push "nugets/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+
+    - name: Publish GitHub release
+      run: |
+        if gh release view "$VERSION" > /dev/null 2>&1; then
+          echo "Release $VERSION already exists."
+        else
+          gh release create "$VERSION" --verify-tag --title "$VERSION" --notes-file release/release-notes.md \
+            --prerelease="$(jq .prerelease release/release.json)" --latest="$(jq .latest release/release.json)"
+        fi
+        echo "Released [$VERSION]($(gh release view "$VERSION" --json url --jq .url)). The packages appear on [nuget.org](https://www.nuget.org/packages/Mapsui/$VERSION) after a few minutes." >> "$GITHUB_STEP_SUMMARY"
