@@ -15,7 +15,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
-using System.Threading.Tasks;
 using static NetTopologySuite.Geometries.Utilities.GeometryMapper;
 #pragma warning restore IDE0005 // Using directive is unnecessary.
 
@@ -24,14 +23,10 @@ namespace Mapsui.Rendering;
 public sealed class RenderController : IDisposable
 {
     private bool _disposed;
-    private readonly Action? _invalidateCanvas; // Action to call for a redraw of the control
-    private readonly int _minimumTimeBetweenInvalidates = 4; // The minimum time in between invalidate calls in ms.
-    private readonly int _minimumTimeBetweenStartOfDrawCall = 8; // The minimum time in between the start of two draw calls in ms
-    private readonly AsyncAutoResetEvent _isDrawingDone = new(true);
-    private readonly AsyncAutoResetEvent _needsRefresh = new(true);
+    // Looks unused, but the invalidate loop holds this action weakly, so this field keeps it alive.
+    private readonly Action _invalidateCanvas;
+    private readonly InvalidateLoop _invalidateLoop;
     private static bool _firstDraw = true;
-    private bool _isRunning = true;
-    private int _timestampStartDraw;
     private readonly Stopwatch _stopwatch = new(); // Stopwatch for measuring drawing times
     // Use the explicit factory if one was configured (e.g. by SampleConfiguration.ApplyRendererConfig());
     // otherwise fall back to direct construction which triggers MapRenderer's static ctor and
@@ -41,13 +36,21 @@ public sealed class RenderController : IDisposable
     // Pending refresh request: null = nothing pending yet, otherwise accumulates since the last render.
     private RefreshRequest? _pendingRefresh;
     private readonly object _refreshLock = new();
+    private int _updatingThreadId; // The thread that is updating the animations in Render, or 0.
 
     public RenderController(Func<Map?> getMap, Action InvalidateCanvas)
     {
         _getMap = getMap; // Using a callback to get the Map instead of a pointer because the Map field change later on.
         _invalidateCanvas = InvalidateCanvas;
-        _timestampStartDraw = GetTimestampInMilliseconds();
-        Catch.TaskRun(InvalidateLoopAsync);
+        _invalidateLoop = InvalidateLoop.Start(_invalidateCanvas);
+    }
+
+    // Ends the invalidate loop when the MapControl is collected without being disposed.
+    ~RenderController()
+    {
+#pragma warning disable IDISP023 // The loop has no finalizer, so it can be used here
+        _invalidateLoop?.Stop();
+#pragma warning restore IDISP023
     }
 
     public void SetMapRenderer(IMapRenderer mapRenderer) => _mapRenderer = mapRenderer;
@@ -80,7 +83,7 @@ public sealed class RenderController : IDisposable
     {
         lock (_refreshLock)
             _pendingRefresh = _pendingRefresh == null ? RefreshRequest.Full : _pendingRefresh.Accumulate(RefreshRequest.Full);
-        _needsRefresh.Set();
+        RequestFrame();
     }
 
     /// <summary>
@@ -94,7 +97,14 @@ public sealed class RenderController : IDisposable
         var incoming = request ?? RefreshRequest.Full;
         lock (_refreshLock)
             _pendingRefresh = _pendingRefresh == null ? incoming : _pendingRefresh.Accumulate(incoming);
-        _needsRefresh.Set();
+        RequestFrame();
+    }
+
+    private void RequestFrame()
+    {
+        // A redraw that the update of the animations asks for is part of the frame that is being drawn.
+        if (Environment.CurrentManagedThreadId != Volatile.Read(ref _updatingThreadId))
+            _invalidateLoop.RequestFrame();
     }
 
     // Atomically take and reset the pending refresh. Returns null when nothing is pending.
@@ -124,36 +134,9 @@ public sealed class RenderController : IDisposable
         if (_disposed)
             return;
 
-        _isRunning = false;
-        _needsRefresh.Set();
-        _isDrawingDone.Set();
-
+        _invalidateLoop.Stop();
         _disposed = true;
-    }
-
-    private async Task InvalidateLoopAsync()
-    {
-        while (_isRunning)
-        {
-            // What is happening here?
-            // - Always wait for the previous draw to finish, so there are no dropped frames anymore. By waiting the
-            // loop update frequency can adapt to longer drawing durations.
-            // - After that always wait for 8 ms so that the process is never 100% busy drawing, even when drawing 
-            // takes long.
-            // - Then depending on how long drawing took we either don't wait (when 16 ms have already passed)
-            // or wait until 16 ms have elapsed since the previous start of drawing. The previous delay is taken into account
-            // so the wait will be between 0 and 8 ms depending on how long the previous draw took.
-            // - Then wait for _needsRefresh to be Set. If it was already Set it won't wait.
-
-            await _isDrawingDone.WaitAsync().ConfigureAwait(false); // Wait for previous Draw to finish.
-            Thread.Sleep(_minimumTimeBetweenInvalidates); // Always wait at least some period in between Draw and Invalidate calls.
-            Thread.Sleep(GetAdditionalTimeToDelay(_timestampStartDraw, _minimumTimeBetweenStartOfDrawCall)); // Wait to enforce the _minimumTimeBetweenStartOfDrawCall.
-            await _needsRefresh.WaitAsync().ConfigureAwait(false); // Wait if there was no call to _needsRefresh.Set() yet.
-
-            // Animations are updated in Render, on the draw thread, so that the whole render pipeline runs on
-            // one thread. See the threading section in docs/general/markdown/mapsui-architecture-principles.md.
-            _invalidateCanvas?.Invoke();
-        }
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -194,21 +177,21 @@ public sealed class RenderController : IDisposable
 
             // Start stopwatch before updating animations and drawing control
             _stopwatch.Restart();
-            _timestampStartDraw = GetTimestampInMilliseconds();
+            _invalidateLoop.DrawStarted();
 
             ((SKCanvas)canvas).Scale(canvasScale.Value, canvasScale.Value);
             if (pixelDensity is > 0)
                 map.RenderService.PixelDensity = pixelDensity.Value;
 
             // Apply pending layer state and advance animations before taking the pending refresh, so that a
-            // redraw they request is part of this frame. Their RefreshGraphics calls also signalled the loop;
-            // forget that signal when the loop is not already released by it, otherwise the loop would draw one
-            // extra frame with nothing pending, which is a full redraw. A request that arrives after
-            // TakePendingRefresh signals again and gets its own frame.
+            // redraw they request is part of this frame. Requests from before this point are part of it too, so
+            // forget them, otherwise the loop would draw one extra frame with nothing pending, which is a full
+            // redraw. Do this before the update: a request that another thread makes during the update can be
+            // about state that the update did not see, so it needs a frame of its own.
+            _invalidateLoop.CancelRequest();
+            Volatile.Write(ref _updatingThreadId, Environment.CurrentManagedThreadId);
             var isAnimating = UpdateAnimations(map);
-            _needsRefresh.Reset();
-            if (!_isRunning)
-                _needsRefresh.Set(); // Dispose signalled the loop to exit while this frame ran; do not swallow that.
+            Volatile.Write(ref _updatingThreadId, 0);
 
             var pending = TakePendingRefresh();
             _mapRenderer.Render(canvas, map.Navigator.Viewport, map.Layers, map.Widgets, map.RenderService, map.BackColor, pending?.DirtyRect, pending?.CoordinateSpace ?? CoordinateSpace.World);
@@ -219,14 +202,14 @@ public sealed class RenderController : IDisposable
             map.Performance?.Add(_stopwatch.Elapsed.TotalMilliseconds);
 
             if (isAnimating)
-                _needsRefresh.Set(); // While still animating trigger another frame.
+                _invalidateLoop.RequestFrame(); // While still animating trigger another frame.
         }
         finally
         {
             // Always unblock the invalidation loop, even when rendering was skipped.
             // Without this, a skipped paint event (e.g. view not yet laid out) permanently
-            // stalls the loop because it waits for _isDrawingDone which would never be set.
-            _isDrawingDone.Set();
+            // stalls the loop because it keeps waiting for the draw to finish.
+            _invalidateLoop.DrawDone();
         }
     }
 
@@ -237,18 +220,6 @@ public sealed class RenderController : IDisposable
     /// <see cref="RenderToScaledCanvas"/> when the pixel density of the display is known.
     /// </summary>
     public void Render(object canvas) => Render(canvas, 1f, null);
-
-    private static int GetTimestampInMilliseconds()
-    {
-        return (int)(Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency);
-    }
-
-    private static int GetAdditionalTimeToDelay(int timestampStartDraw, int minimumTimeBetweenStartOfDrawCall)
-    {
-        var timeSinceLastDraw = GetTimestampInMilliseconds() - timestampStartDraw;
-        var additionalTimeToDelay = Math.Max(minimumTimeBetweenStartOfDrawCall - timeSinceLastDraw, 0);
-        return additionalTimeToDelay;
-    }
 
     private static bool UpdateAnimations(Map map)
     {

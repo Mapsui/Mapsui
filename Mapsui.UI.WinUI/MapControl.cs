@@ -177,7 +177,8 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
     private void RunOnUIThread(Action action)
     {
-        Catch.TaskRun(() => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal, () =>
+        // Directly, not through the thread pool: a full pool would hold up the frames.
+        Catch.Exceptions(() => DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Normal, () =>
         {
             try
             {

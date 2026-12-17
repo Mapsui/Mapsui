@@ -213,7 +213,8 @@ public partial class MapControl : UserControl, IMapControl, IDisposable
 
     private static void RunOnUIThread(Action action)
     {
-        Catch.TaskRun(() => Dispatcher.UIThread.InvokeAsync(action));
+        // Directly, not through the thread pool: a full pool would hold up the frames.
+        Dispatcher.UIThread.Post(() => Catch.Exceptions(action));
     }
 
     public void OpenInBrowser(string url)
