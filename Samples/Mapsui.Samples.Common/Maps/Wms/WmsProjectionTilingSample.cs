@@ -69,7 +69,6 @@ public class WmsProjectionTilingSample : ISample
     private static async Task<WmsProvider> CreateWmsProviderAsync()
     {
         var wmsCachePath = Path.Combine(CacheDeployer.CacheLocation, "WmsSample");
-        ////var testPath = @"C:\Github\Mapsui\Tests\Mapsui.Rendering.Skia.Tests\Resources\Cache\WmsSample";
         var persistentCache = new SqlitePersistentCache(wmsCachePath);
         const string wmsUrl = "https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php?service=WMS&request=getcapabilities";
         var provider = await WmsProvider.CreateAsync(wmsUrl, persistentCache: persistentCache);

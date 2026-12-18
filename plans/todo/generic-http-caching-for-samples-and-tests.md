@@ -2,7 +2,7 @@
 title: Generic HTTP caching for samples and tests (5.x)
 status: in progress
 date: 2026-12-18
-pull-requests: https://github.com/Mapsui/Mapsui/pull/3462 (stopgap exclusion of the WFS samples, separate work)
+pull-requests: https://github.com/Mapsui/Mapsui/pull/3462 (stopgap exclusion of the WFS samples, separate work), https://github.com/Mapsui/Mapsui/pull/3468, https://github.com/Mapsui/Mapsui/pull/3470
 ---
 
 # Generic HTTP caching for samples and tests
@@ -182,6 +182,17 @@ Not breaking: new public API only, default behaviour unchanged.
 5. Remove `CacheHelper`, the sample `DefaultCache` statics and `Samples/Mapsui.Samples.Common/PersistentCaches/`. `Mapsui.Samples.Common` has no package id, so this is not a public API change; verify before removing.
 6. Fix the two `SqlitePersistentCache` defects (bug fixes, not breaking).
 7. Write the decision record in `docs/decisions/` and a "no network in tests" rule in the architecture principles.
+
+#### Stage 2 progress (18 Dec 2026)
+
+- Step 1: `HttpClientSettings.HttpClient`, in pull request #3470.
+- Steps 2 to 5, 7: in the pull request that follows #3470.
+  - `HttpRecorder` in the test project, modes replay, record and live through `MAPSUI_TEST_NETWORK`. The network guard stays as the second line.
+  - Recordings in `Resources/HttpRecordings`: 95 sample indexes, 712 response files, about 18 MB, mostly OpenStreetMap tiles.
+  - Step 4 went further than planned: the tiles were not re-recorded from the live servers but converted from the sqlite files, with the URL that the tile source builds for each tile index. The bytes are the same, so no reference image changed. The converter is in the history of that pull request and removed again.
+  - Samples that fetched capabilities themselves use `SampleHttpClient`, which is the app's client when one is set. `WmsSample.sqlite` moved to `Mapsui.Samples.Common/GeoData/Cache`, because `WmsProjectionTilingSample` ships it as its own data.
+  - The Bing workaround (setting `PersistentCache` after `KnownTileSources.Create`) is gone with the sample statics.
+- Step 6: a separate pull request, because it is a library fix that users of `SqlitePersistentCache` get regardless of the tests.
 
 ### After that: version 6
 

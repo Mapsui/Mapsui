@@ -40,21 +40,25 @@ Image paths:
 
 ## No network in tests
 
-The tests may not reach outside servers. `Helpers/NetworkGuard.cs` routes every `HttpClient` request through a local proxy that refuses it, and a regression test fails with the list of blocked URLs. Every response a sample needs comes from the test cache in `Tests/Mapsui.Rendering.Skia.Tests/Resources/Cache/` (one sqlite file per source, set by `CacheHelper.InitCaches`).
+The tests may not reach outside servers. `Helpers/HttpRecorder.cs` is the app client of `HttpClientSettings.HttpClient` for the whole test assembly: it serves every request from the recordings in `Tests/Mapsui.Rendering.Skia.Tests/Resources/HttpRecordings/`, and a request without a recording fails the test with its URL. `Helpers/NetworkGuard.cs` is the second line: it refuses any request that bypasses the recorder, such as one from a third-party package with its own `HttpClient`.
 
-When a test fails with blocked requests:
+The recordings are plain files: one index per sample in `Index/<SampleClass>.json`, mapping method, URL and a body hash to a response file in `Responses/`, named by the hash of its content. API keys (`key`, `token` and similar query parameters) and Bing's rotating subdomains are left out of the key.
 
-1. Check that the sample's tile source or provider actually receives its `DefaultCache`. A cache that is set but not used looks exactly like a missing recording.
-2. Record the missing responses: run the test with the guard lifted, then copy the changed sqlite file from `bin/Debug/net9.0/Resources/Cache/` to `Resources/Cache/`.
+The environment variable `MAPSUI_TEST_NETWORK` selects the mode: unset or `replay` serves recordings only; `record` sends unrecorded requests to the real server and stores the answers; `live` sends everything to the real server and stores nothing.
+
+When a test fails with missing recordings:
+
+1. Check that the request goes through `HttpClientSettings.HttpClient`. A sample that fetches something itself uses `SampleHttpClient` in `Mapsui.Samples.Common/Utilities`.
+2. Record the sample again. Recording replaces that sample's index, so requests it no longer makes disappear from it.
    ```powershell
-   $env:MAPSUI_TEST_NETWORK = "allow"
-   dotnet test Tests/Mapsui.Rendering.Skia.Tests --filter "FullyQualifiedName~MySample"
+   $env:MAPSUI_TEST_NETWORK = "record"
+   dotnet test Tests/Mapsui.Rendering.Skia.Tests --filter "FullyQualifiedName~MapRegressionTests&Name~MySample"
    Remove-Item Env:MAPSUI_TEST_NETWORK
    ```
-3. Run the test again without the variable. It must pass.
+3. Run the test again without the variable. It must pass. Commit the changed index and the new response files.
 4. If the server cannot answer at all, there is nothing to record: exclude the sample with the reason, or, for a single request that fails at the server too, add it to `_unavailableRequests` in `MapRegressionTests.cs`.
 
-Each sample also has a 30-second time limit, so a hang fails that sample instead of the whole run. `MapLiveTests` lifts the guard on purpose: those tests check the live servers.
+Each sample also has a 30-second time limit, so a hang fails that sample instead of the whole run. `MapLiveTests` lifts the recorder and the guard on purpose: those tests check the live servers.
 
 ---
 
@@ -90,7 +94,7 @@ Every new version of a reference image stays in the Git history forever and make
 
 Make a sample's image stable before it gets a reference image:
 
-- **No live data.** A test that fetches from a live server changes whenever the server's data or style changes. Serve it from the test cache in `Tests/Mapsui.Rendering.Skia.Tests/Resources/Cache/`.
+- **No live data.** A test that fetches from a live server changes whenever the server's data or style changes. Serve it from the recordings in `Tests/Mapsui.Rendering.Skia.Tests/Resources/HttpRecordings/`.
 - **No time, measurements or randomness in the picture.** Give random generators a fixed seed and keep clocks, timing figures and performance widgets out of the image.
 - **Embedded fonts rather than system fonts** where text matters, because system fonts differ between machines.
 - **Keep the image no bigger than the test needs.** Large photographic or raster-heavy images cost several MB per version.

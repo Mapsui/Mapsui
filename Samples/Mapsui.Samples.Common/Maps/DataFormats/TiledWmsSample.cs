@@ -1,5 +1,4 @@
 ﻿using BruTile;
-using BruTile.Cache;
 using BruTile.Predefined;
 using BruTile.Web;
 using BruTile.Wmsc;
@@ -18,7 +17,6 @@ public class TiledWmsSample : ISample
 {
     public string Name => "WmsCalledTiled";
     public string Category => "DataFormats";
-    public static IPersistentCache<byte[]>? DefaultCache { get; set; }
 
     public Task<Map> CreateMapAsync()
     {
@@ -38,6 +36,6 @@ public class TiledWmsSample : ISample
         // You need to know the schema. This can be a problem. Usually it is GlobalSphericalMercator
         var schema = new WkstNederlandSchema { Format = "image/png", Srs = "EPSG:28992" };
         var request = new WmscUrlBuilder(new Uri(url), schema, new[] { "koudegeslotenwkobuurt" }.ToList(), [string.Empty], version: "1.3.0");
-        return new HttpTileSource(schema, request, "Omgevingswarmte (PDOK)", DefaultCache);
+        return new HttpTileSource(schema, request, "Omgevingswarmte (PDOK)");
     }
 }

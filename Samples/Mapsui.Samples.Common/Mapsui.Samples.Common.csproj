@@ -247,11 +247,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="GeoData\Cache\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="..\..\Tests\Mapsui.Rendering.Skia.Tests\Resources\Cache\WmsSample.sqlite" Link="GeoData\Cache\WmsSample.sqlite" />
+    <EmbeddedResource Include="GeoData\Cache\WmsSample.sqlite" />
   </ItemGroup>
 
 

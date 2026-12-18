@@ -16,27 +16,24 @@ using System.Threading.Tasks;
 namespace Mapsui.Rendering.Skia.Tests.Helpers;
 
 /// <summary>
-/// Stops the tests from reaching outside servers. Every request that is not served from a test cache is
-/// refused at once and remembered, so a test can fail with the URL instead of waiting for a server.
+/// The second line of defence behind <see cref="HttpRecorder"/>: refuses every request that does not go through
+/// the recorder, such as requests of third-party packages with their own <see cref="HttpClient"/>, and remembers
+/// it, so a test can fail with the URL instead of waiting for a server.
 /// </summary>
 /// <remarks>
 /// It works through <see cref="HttpClient.DefaultProxy"/>, which every <see cref="HttpClient"/> in the
-/// process uses unless its handler sets its own proxy: Mapsui's providers, BruTile's tile fetches, clients
-/// that samples create and third-party packages alike. Requests go to a local listener that answers each
-/// one with 403. Set the environment variable <see cref="EnvironmentVariable"/> to <c>allow</c> to reach
-/// the real servers, for example to record new responses into the test cache.
+/// process uses unless its handler sets its own proxy. Requests go to a local listener that answers each
+/// one with 403. It is off when <see cref="HttpRecorder.EnvironmentVariable"/> is <c>record</c> or <c>live</c>.
 /// </remarks>
 internal static class NetworkGuard
 {
-    public const string EnvironmentVariable = "MAPSUI_TEST_NETWORK";
-
     private static readonly ConcurrentQueue<string> _blockedRequests = new();
     private static readonly object _lock = new();
     private static TcpListener? _listener;
     private static IWebProxy? _originalProxy;
     private static bool _isInstalled;
 
-    public static bool IsNetworkAllowed => HttpRecorder.Mode != HttpTestMode.Replay && !SqliteConversion.IsActive;
+    public static bool IsNetworkAllowed => HttpRecorder.Mode != HttpTestMode.Replay;
 
     public static void Install()
     {

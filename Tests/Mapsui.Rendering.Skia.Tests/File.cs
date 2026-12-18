@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using Mapsui.Extensions.Cache;
 
 namespace Mapsui.Rendering.Skia.Tests;
 
@@ -12,7 +11,6 @@ internal static class File
     // Holds only the images whose test failed or had no reference image, so that the update script
     // never overwrites a reference image of a passing test with a file that differs by a few bytes.
     private static readonly string _imagesChangedRegressionFolder = Path.Combine(AssemblyDirectory, "Resources", "Images", "ChangedRegression");
-    private static readonly string _cacheFolder = Path.Combine(AssemblyDirectory, "Resources", "Cache");
 
     static File()
     {
@@ -81,10 +79,4 @@ internal static class File
 
     public static string GetOriginalRegressionPath(string fileName) =>
         Path.Combine(_imagesOriginalRegressionFolder, fileName);
-
-    public static SqlitePersistentCache ReadFromCacheFolder(string fileName)
-    {
-        var filePath = Path.Combine(_cacheFolder, fileName);
-        return new SqlitePersistentCache(filePath, folder: _cacheFolder);
-    }
 }

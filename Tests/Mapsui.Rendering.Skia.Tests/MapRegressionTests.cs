@@ -40,12 +40,6 @@ public class MapRegressionTests
     private static ISampleBase[]? _excludedSamples;
     private static ISampleBase[]? _regressionSamples;
 
-    public MapRegressionTests()
-    {
-        if (SqliteConversion.IsActive)
-            CacheHelper.InitCaches();
-    }
-
     public static object[] RegressionSamples => _regressionSamples ??=
     [
         .. AllSamples.GetSamples().Where(f => ExcludedSamples
@@ -64,10 +58,10 @@ public class MapRegressionTests
         new WmsBasilicataSample(), // Times out,
         new RasterizingTileLayerWithThousandsOfPolygonsSample(), // Crashes on the build server. Perhaps a memory limitation.
         new WfsGeometryFilterSample(), // Crashes on the build server.
-        new Wfs2_0Sample(), // Its server (vogis.cnv.at) is down and GetFeature is not in the sqlite cache, so the test hangs.
-        new WfsPointsSample(), // Its server (vogis.cnv.at) is down and GetFeature is not in the sqlite cache, so the test hangs.
+        new Wfs2_0Sample(), // Its server (vogis.cnv.at) is down and GetFeature is not recorded.
+        new WfsPointsSample(), // Its server (vogis.cnv.at) is down and GetFeature is not recorded.
         new RasterizingTileLayerWithDynamicPointsSample(), // Changes because it is dynamic.
-        new ArcGISImageServiceSample(), // Changes and we did not cache the reponse in the sqlite yet.
+        new ArcGISImageServiceSample(), // Changes, and its responses are not recorded yet.
     ];
 
     // Samples that require the experimental renderer (FontSource, RTK bidi/emoji).
@@ -136,7 +130,6 @@ public class MapRegressionTests
             var fileName = sample.GetType().Name + ".Regression.png";
             _ = NetworkGuard.TakeBlockedRequests(); // Forget requests that earlier tests left running.
             HttpRecorder.Begin(sample.GetType().Name);
-            SqliteConversion.Clear();
             using var mapControl = await SampleHelper.InitMapAsync(sample).ConfigureAwait(false);
             var map = mapControl.Map;
             await SampleHelper.DisplayMapAsync(mapControl).ConfigureAwait(false);
@@ -163,9 +156,6 @@ public class MapRegressionTests
                     Assert.Fail("Should generate Image");
                 }
 
-                if (SqliteConversion.IsActive)
-                    SqliteConversion.Collect(map);
-
                 // Assert
                 if (compareImages)
                 {
@@ -173,8 +163,8 @@ public class MapRegressionTests
                         .Where(u => !_unavailableRequests.Any(p => u.Contains(p, StringComparison.Ordinal)))
                         .ToList();
                     if (blockedRequests.Count > 0)
-                        Assert.Fail($"Sample '{sample.Name}' requested data that is not in the test cache. Tests may not " +
-                            $"reach outside servers. Add the responses to the cache, or exclude the sample with the reason. " +
+                        Assert.Fail($"Sample '{sample.Name}' requested data that is not recorded. Tests may not " +
+                            $"reach outside servers. Record the responses with {HttpRecorder.EnvironmentVariable}=record, or exclude the sample with the reason. " +
                             $"Blocked requests:\n{NetworkGuard.FormatBlockedRequests(blockedRequests)}");
 
                     using var originalStream = File.ReadFromOriginalRegressionFolder(fileName);

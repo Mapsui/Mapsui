@@ -1,7 +1,6 @@
 ﻿using Mapsui.ArcGIS;
 using Mapsui.ArcGIS.DynamicProvider;
 using Mapsui.ArcGIS.ImageServiceProvider;
-using Mapsui.Cache;
 using Mapsui.Layers;
 using Mapsui.Logging;
 using Mapsui.Styles;
@@ -17,7 +16,6 @@ public class ArcGISImageServiceSample : ISample
     public string Name => "ArcGisImage";
     public string Category => "DataFormats";
 
-    public static IUrlPersistentCache? DefaultCache { get; set; }
 
     public async Task<ILayer> CreateLayerAsync()
     {
@@ -26,7 +24,7 @@ public class ArcGISImageServiceSample : ISample
             DataSource = await CreateProviderAsync()
         };
 
-        var arcGisLegend = new ArcGisLegend(DefaultCache);
+        var arcGisLegend = new ArcGisLegend();
         var legend = await arcGisLegend.GetLegendInfoAsync(LandsatGlsImageServer);
 #pragma warning disable CS8602
         layer.Name = legend.layers[0].layerName ?? "ArcGisImage";
@@ -50,7 +48,7 @@ public class ArcGISImageServiceSample : ISample
     private async Task<ArcGISImageServiceProvider> CreateProviderAsync()
     {
         // https://landsat2.arcgis.com/arcgis/rest/services/LandsatGLS/MS/ImageServer/exportImage?bbox=-2.00375070672E7%2C-8572530.6034%2C2.0037507842788246E7%2C1.68764993966E7&bboxSR=&size=&imageSR=&time=&format=jpgpng&pixelType=S16&noData=&noDataInterpretation=esriNoDataMatchAny&interpolation=+RSP_BilinearInterpolation&compression=&compressionQuality=&bandIds=&sliceId=&mosaicRule=&renderingRule=&adjustAspectRatio=true&validateExtent=false&lercVersion=1&compressionTolerance=&f=image
-        var capabilitiesHelper = new CapabilitiesHelper(DefaultCache);
+        var capabilitiesHelper = new CapabilitiesHelper(null);
         capabilitiesHelper.CapabilitiesReceived += CapabilitiesReceived;
         capabilitiesHelper.CapabilitiesFailed += capabilitiesHelper_CapabilitiesFailed;
         capabilitiesHelper.GetCapabilities(LandsatGlsImageServer, CapabilitiesType.ImageServiceCapabilities);
@@ -60,7 +58,7 @@ public class ArcGISImageServiceSample : ISample
             await Task.Delay(100).ConfigureAwait(false);
         }
 
-        return new ArcGISImageServiceProvider(_capabilities, persistentCache: DefaultCache);
+        return new ArcGISImageServiceProvider(_capabilities);
     }
 
     private static void capabilitiesHelper_CapabilitiesFailed(object? sender, System.EventArgs e)

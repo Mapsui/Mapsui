@@ -32,17 +32,21 @@ public class MapLiveTests
     private static ISampleBase[]? _excludedSamples;
     private static ISampleBase[]? _liveSamples;
 
-    public MapLiveTests()
+    // These tests exist to reach the real servers, so they lift the recorder and the guard that the rest of the
+    // assembly runs under.
+    [OneTimeSetUp]
+    public void AllowNetwork()
     {
-        CacheHelper.NullifyCaches();
+        HttpRecorder.Uninstall();
+        NetworkGuard.Uninstall();
     }
 
-    // These tests exist to reach the real servers, so they lift the guard that the rest of the assembly runs under.
-    [OneTimeSetUp]
-    public void AllowNetwork() => NetworkGuard.Uninstall();
-
     [OneTimeTearDown]
-    public void BlockNetwork() => NetworkGuard.Install();
+    public void BlockNetwork()
+    {
+        HttpRecorder.Install();
+        NetworkGuard.Install();
+    }
 
     public static object[] LiveSamples => _liveSamples ??=
     [
