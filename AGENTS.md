@@ -20,6 +20,10 @@ For every code change, choose one validation level before editing and reassess i
 
 Documentation-only and agent-tooling-only changes normally need relevant structural checks rather than the checklist skill. State the chosen level, why it is sufficient, and the checks actually run.
 
+## Process improvements
+
+After every finished change, at any validation level and also for documentation-only and agent-tooling-only changes, look back at what slowed the work down and end your report with a `## Process improvements` section. Follow the *Process improvements* section of `.agents/skills/checklist/SKILL.md`; when the checklist skill is not otherwise selected, read only that section.
+
 ## Mockups
 
 Design mockups — landing pages, UI concepts, visual explorations — belong in the `mockups/` folder in the repository root. Do not build them in a cloud workspace, a scratch directory, or an embedded preview: they are reviewed by opening the file locally in a browser.
@@ -33,10 +37,33 @@ See `mockups/README.md` for the current set and the conventions in full.
 
 ## Working agreement
 
-- Do not edit files, create or switch branches, commit, push, or create a pull request unless the user explicitly requests that specific action. A request to create a pull request authorizes only pull-request creation; it does not authorize any of the preceding Git actions.
+- Do not edit files unless the user asks for a change. A question or a discussion gets analysis, not edits.
+- Git and GitHub actions need the user's explicit permission; see *Git and GitHub actions* below.
 - Keep changes focused, respect `.editorconfig`, and run the validation that is appropriate to the change.
 - Treat `docs/` as the source of truth for product and architecture details; agent material should link to it rather than duplicate it.
 - Plans and other working documents go in `plans/` (`todo/`, `done/`); decisions go in `docs/decisions/`. See `plans/README.md`.
+
+## Git and GitHub actions
+
+These actions need the user's explicit permission, given in chat:
+
+- creating or switching branches;
+- committing;
+- pushing;
+- opening a pull request;
+- merging a pull request;
+- rewriting pushed history: force push, rebase, or amending a pushed commit;
+- deleting branches, local or remote;
+- creating tags or releases;
+- posting to GitHub as the user: comments, reviews, and closing or reopening issues and pull requests.
+
+Read requests sensibly, not rigidly:
+
+- One request can grant several actions: "commit and open a PR" allows both.
+- A request also covers the steps it cannot be done without. Opening a pull request includes creating the branch it needs and pushing it.
+- It covers nothing beyond that. "Commit" does not include pushing, and "open a PR" does not include committing uncommitted work: ask, or say what was left out.
+- Permission holds for the request it was given in, not for later work in the session.
+- Diagnosing a problem, CI failures included, means reporting findings and proposing a fix, not applying, committing, or pushing it.
 
 ## Compatibility entrypoints
 

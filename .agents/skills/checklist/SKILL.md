@@ -92,11 +92,39 @@ If you cannot start a subagent, say so in the report, so the user knows the revi
 
 ## Process improvements
 
-The last item of every checklist. Look back at the friction in this piece of work: commands that failed before they passed, setup that was missing, instructions that were wrong or silent, a mistake you made twice, a finding the review caught that a rule could have prevented. For each, ask what would prevent the whole kind of problem next time.
+The last item of every checklist, and a look-back after every finished change even when no checklist ran. The goal is that each piece of work goes smoother than the one before: every bit of friction is a chance to remove that kind of friction for good.
 
-- Suggest only reusable improvements to the workflow: these skills and instructions, scripts, test helpers, documentation, or code structure. Not follow-up work on the feature itself.
-- Put durable facts where they belong: build environment pitfalls in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md), pitfalls that only agents hit in *Agent pitfalls* below, project rules in `.agents/instructions/`, product and architecture knowledge in `docs/`.
-- Do not implement the suggestions without the user's agreement. If nothing is worth suggesting, mark the item `N/A` and leave it out of the report.
+### What to look back at
+
+Go through the work from the start and note anything that cost time or nearly went wrong:
+
+- a command, build, or test that failed before it passed, or a test that failed unexpectedly;
+- setup or a prerequisite that was missing or undocumented;
+- an instruction or skill that was wrong, unclear, or silent when you needed it;
+- something important you found late that could have been known at the start;
+- a mistake you made twice, or a detour you took because the code or docs misled you;
+- a review finding that a rule, a test, or a clearer design would have prevented;
+- a task that took many manual steps and could be a script, a test helper, or a skill.
+
+Small friction counts. A ten-minute detour that will happen again is worth a one-line fix.
+
+### What to suggest
+
+For each item, ask what would prevent the whole kind of problem next time. The fix can be anywhere:
+
+- agent instructions, `AGENTS.md`, or an existing skill; or a new skill for a recurring task;
+- scripts and tooling;
+- tests: missing coverage, slow or flaky tests, test helpers;
+- architecture and code quality, when the code's structure caused the friction;
+- documentation for developers or users.
+
+Suggest workflow improvements only, not follow-up work on the feature itself. Put durable facts where they belong: build environment pitfalls in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md), pitfalls that only agents hit in *Agent pitfalls* below, project rules in `.agents/instructions/`, product and architecture knowledge in `docs/`.
+
+### How to report it
+
+- Always end the report with a `## Process improvements` section, so the user can see the look-back happened. When there are suggestions, give one bullet each: the friction you hit, then the change that would prevent it and where it goes.
+- When nothing is worth suggesting, the section is one line saying so. Do not drop the section: an absent section cannot be told apart from a skipped look-back.
+- Do not implement the suggestions in the current change. They are done in a follow-up pull request once the user agrees; ask which to take up.
 
 ## Agent pitfalls
 
