@@ -24,7 +24,7 @@ public sealed partial class MainPage : Page
     {
         InitializeComponent();
 
-        _allSamples = AllSamples.GetSamples().ToList();
+        _allSamples = AllSamples.GetVisibleSamples().ToList();
 
         MapControl.Map.Layers.Add(OpenStreetMap.CreateTileLayer());
         MapControl.Map.Navigator.RotationLock = false;

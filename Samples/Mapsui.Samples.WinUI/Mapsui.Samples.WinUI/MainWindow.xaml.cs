@@ -37,7 +37,7 @@ public sealed partial class MainWindow : Window
 
     private void FillComboBoxWithCategories()
     {
-        var categories = AllSamples.GetSamples()?.Select(s => s.Category).Distinct().OrderBy(c => c);
+        var categories = AllSamples.GetVisibleSamples()?.Select(s => s.Category).Distinct().OrderBy(c => c);
         if (categories == null)
             return;
 
@@ -52,7 +52,7 @@ public sealed partial class MainWindow : Window
     {
         var selectedCategory = CategoryComboBox.SelectedValue?.ToString() ?? "";
         SampleList.Children.Clear();
-        var samples = AllSamples.GetSamples()?.Where(s => s.Category == selectedCategory);
+        var samples = AllSamples.GetVisibleSamples()?.Where(s => s.Category == selectedCategory);
         if (samples == null)
             return;
 

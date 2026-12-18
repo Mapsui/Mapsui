@@ -12,8 +12,22 @@ public static class AllSamples
         _registeredSamples.Add(sample);
     }
 
+    /// <summary>
+    /// All registered samples, including the hidden ones. This is what tests use, so hiding a sample
+    /// from users never removes it from a test.
+    /// </summary>
     public static IEnumerable<ISampleBase> GetSamples()
     {
         return _registeredSamples.OrderBy(f => f.Name);
+    }
+
+    /// <summary>
+    /// The samples a sample app lists: those without a <see cref="ISampleBase.HiddenReason"/>.
+    /// </summary>
+    public static IEnumerable<ISampleBase> GetVisibleSamples()
+    {
+        if (SampleConfiguration.ShowHiddenSamples)
+            return GetSamples();
+        return GetSamples().Where(s => s.HiddenReason is null);
     }
 }

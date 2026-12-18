@@ -28,7 +28,7 @@ public partial class MainView : UserControl
 
     private void FillCategoryComboBox()
     {
-        var categories = AllSamples.GetSamples()
+        var categories = AllSamples.GetVisibleSamples()
             .Select(s => s.Category)
             .Distinct()
             .OrderBy(c => c)
@@ -42,7 +42,7 @@ public partial class MainView : UserControl
     {
         var selectedCategory = CategoryComboBox.SelectedItem?.ToString() ?? "";
 
-        var samples = AllSamples.GetSamples()
+        var samples = AllSamples.GetVisibleSamples()
             .Where(s => s.Category == selectedCategory)
             .ToArray();
 

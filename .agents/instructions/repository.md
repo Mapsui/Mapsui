@@ -95,6 +95,9 @@ Then revert any files that were not actually affected by your change (avoid unne
 ### Sample registration — automatic via source generator
 Samples **do not need to be manually registered**. The `Mapsui.Sample.SourceGenerator` (in `SourceGenerators/`) scans all classes that implement `ISample`, `ISampleBase`, `ISampleTest`, or `IMapViewSample` at build time and generates a `Samples.Register()` method in the assembly. Adding a new sample class that implements one of these interfaces is sufficient — no call to `AllSamples.Register()` is needed. The regression tests in `Mapsui.Rendering.Skia.Tests` pick up samples through the same mechanism.
 
+### Hiding a sample from users
+A sample that does not work is hidden, not deleted: give it a `HiddenReason` (a member of `ISampleBase` that is null by default). The text is the reason and also the switch. For one platform only, make it conditional, for example `OperatingSystem.IsBrowser() ? "reason" : null`. The sample apps list `AllSamples.GetVisibleSamples()`; tests use `AllSamples.GetSamples()`, which returns every sample, so hiding never removes a test. To run a hidden sample locally, set `"showHiddenSamples": true` in `config.local.json` at the repository root.
+
 ### Experimental renderer and text layout
 The experimental renderer (`Mapsui.Experimental.Rendering.Skia`) wraps RichTextKit (RTK) inside `SkiaTextLayoutHelper`. RTK remains a required dependency — it provides UAX#14 line breaking, BiDi, and font fallback. When measuring line height, always use `font.Spacing` (ascent + descent + leading) rather than tight glyph bounds. See `.agents/instructions/richtextkit.instructions.md` for full RTK guidance, or load the `.agents/skills/richtextkit/SKILL.md` skill for on-demand reference.
 

@@ -51,7 +51,7 @@ public class MainActivity : AppCompatActivity
         rendererMenu?.Add(SkiaRenderMode.Software.ToString());
         rendererMenu?.Add(SkiaRenderMode.Hardware.ToString());
 
-        var categories = AllSamples.GetSamples()?.Select(s => s.Category).Distinct().OrderBy(c => c);
+        var categories = AllSamples.GetVisibleSamples()?.Select(s => s.Category).Distinct().OrderBy(c => c);
         if (categories == null)
             return false;
 
@@ -59,7 +59,7 @@ public class MainActivity : AppCompatActivity
         {
             var submenu = menu.AddSubMenu(category);
 
-            var allSamples = AllSamples.GetSamples()?.Where(s => s.Category == category);
+            var allSamples = AllSamples.GetVisibleSamples()?.Where(s => s.Category == category);
             if (allSamples == null)
                 return false;
 
@@ -98,7 +98,7 @@ public class MainActivity : AppCompatActivity
         }
         else
         {
-            var sample = AllSamples.GetSamples()?.FirstOrDefault(s => s.Name == item.TitleFormatted?.ToString());
+            var sample = AllSamples.GetVisibleSamples()?.FirstOrDefault(s => s.Name == item.TitleFormatted?.ToString());
             if (sample != null)
             {
                 _mapControl?.Map?.Layers.ClearAllGroups();
