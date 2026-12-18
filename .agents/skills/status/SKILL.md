@@ -65,4 +65,4 @@ Use this layout, kept short. Each section names its subject so it reads on its o
 6. **CI on main.** Green, or per failing workflow: transient or real, with the cause.
 7. **Suggested next step.** One or two concrete actions, for example "re-run Build Website, then release 5.3.0" or "merge #3443 and release 5.4.0-beta.1".
 
-For the release procedure itself, point to `docs/general/markdown/releasing.md`.
+To make the release, load `.agents/skills/create-release/SKILL.md`. The procedure is described in `docs/general/markdown/releasing.md`.
