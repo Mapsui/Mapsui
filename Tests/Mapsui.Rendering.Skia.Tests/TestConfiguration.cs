@@ -30,6 +30,8 @@ public class TestConfiguration
         if (IsExperimentalRenderer)
             RegressionMapControl.CreateRenderer = () => new MapRenderer();
 
+        if (!SqliteConversion.IsActive)
+            HttpRecorder.Install();
         NetworkGuard.Install();
     }
 
@@ -37,6 +39,7 @@ public class TestConfiguration
     public void TearDown()
     {
         NetworkGuard.Uninstall();
+        HttpRecorder.Uninstall();
     }
 
     private static bool ReadIsExperimental()

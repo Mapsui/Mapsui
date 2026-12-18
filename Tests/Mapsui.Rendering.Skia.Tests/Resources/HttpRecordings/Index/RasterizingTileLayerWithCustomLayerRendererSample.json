@@ -1,0 +1,32 @@
+[
+  {
+    "Key": "GET https://tile.openstreetmap.org/0/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "e056ea5997a660be23f0c41c64daa390.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/1/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "1438519e967481f2856cc09ced6d21d7.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/1/0/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "5ca65019b88724cfa4625097e44d666b.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/1/1/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "7abcd3adc3b89933ff0b1b341dd80876.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/1/1/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d17406b8ea22c4a34dab3294ae67bc27.png"
+  }
+]

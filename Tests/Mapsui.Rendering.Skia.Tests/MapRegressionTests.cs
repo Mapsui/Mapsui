@@ -42,7 +42,8 @@ public class MapRegressionTests
 
     public MapRegressionTests()
     {
-        CacheHelper.InitCaches();
+        if (SqliteConversion.IsActive)
+            CacheHelper.InitCaches();
     }
 
     public static object[] RegressionSamples => _regressionSamples ??=
@@ -134,6 +135,8 @@ public class MapRegressionTests
             // Arrange
             var fileName = sample.GetType().Name + ".Regression.png";
             _ = NetworkGuard.TakeBlockedRequests(); // Forget requests that earlier tests left running.
+            HttpRecorder.Begin(sample.GetType().Name);
+            SqliteConversion.Clear();
             using var mapControl = await SampleHelper.InitMapAsync(sample).ConfigureAwait(false);
             var map = mapControl.Map;
             await SampleHelper.DisplayMapAsync(mapControl).ConfigureAwait(false);
@@ -160,11 +163,14 @@ public class MapRegressionTests
                     Assert.Fail("Should generate Image");
                 }
 
+                if (SqliteConversion.IsActive)
+                    SqliteConversion.Collect(map);
+
                 // Assert
                 if (compareImages)
                 {
-                    var blockedRequests = NetworkGuard.TakeBlockedRequests()
-                        .Where(u => !_unavailableRequests.Any(p => u.StartsWith(p, StringComparison.Ordinal)))
+                    var blockedRequests = HttpRecorder.TakeMisses().Concat(NetworkGuard.TakeBlockedRequests())
+                        .Where(u => !_unavailableRequests.Any(p => u.Contains(p, StringComparison.Ordinal)))
                         .ToList();
                     if (blockedRequests.Count > 0)
                         Assert.Fail($"Sample '{sample.Name}' requested data that is not in the test cache. Tests may not " +
@@ -202,6 +208,7 @@ public class MapRegressionTests
         }
         finally
         {
+            HttpRecorder.End();
             // At this point we would like to dispose the samples but the instance is created
             // once and reused for all retries. Instead we should create an instance per test run.
         }

@@ -1,0 +1,188 @@
+[
+  {
+    "Key": "GET https://geoservices1.civis.bz.it/geoserver/p_bz-AdministrativeUnits/ows?SERVICE=WFS\u0026Version=1.1.0\u0026REQUEST=DescribeFeatureType\u0026TYPENAME=p_bz-AdministrativeUnits:Districts\u0026NAMESPACE=xmlns(app=http://www.deegree.org/app)",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "b0e7908bb9b1e341ad6b8acb39325793.xml"
+  },
+  {
+    "Key": "GET https://geoservices1.civis.bz.it/geoserver/p_bz-AdministrativeUnits/ows?SERVICE=WFS\u0026Version=1.1.0\u0026REQUEST=GetCapabilities",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "0dd646a26f08da2b8f45168463d719cf.xml"
+  },
+  {
+    "Key": "GET https://geoservices1.civis.bz.it/geoserver/p_bz-AdministrativeUnits/ows?SERVICE=WFS\u0026Version=1.1.0\u0026REQUEST=GetFeature\u0026TYPENAME=p_bz-AdministrativeUnits%3aDistricts\u0026srsName=EPSG%3a3857\u0026FILTER=%3cFilter\u002Bxmlns%3d%22http%3a%2f%2fwww.opengis.net%2fogc%22%3e%3cBBOX%3e%3cPropertyName%3ep_bz-AdministrativeUnits%3aSHAPE%3c%2fPropertyName%3e%3cgml%3aEnvelope\u002BsrsName%3d%22http%3a%2f%2fwww.opengis.net%2fgml%2fsrs%2fepsg.xml%233857%22\u002Bxmlns%3agml%3d%22http%3a%2f%2fwww.opengis.net%2fgml%22%3e%3cgml%3alowerCorner%3e1128132.8755027147\u002B5768707.6868167855%3c%2fgml%3alowerCorner%3e%3cgml%3aupperCorner%3e1411867.1244972853\u002B5991292.3131832145%3c%2fgml%3aupperCorner%3e%3c%2fgml%3aEnvelope%3e%3c%2fBBOX%3e%3c%2fFilter%3e\u0026NAMESPACE=xmlns(p_bz-AdministrativeUnits=p_bz-AdministrativeUnits)",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "8cd3cf797e897e14dc36fdf172edbac7.xml"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/6/33/22.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "76c66200c424d51851152c1df4d249b7.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/6/34/22.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "bc196326aedbcee4fad68a396e21e13e.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/7/67/44.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "18fed65141c0be1fe64318afd43e40d5.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/7/67/45.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "2816fa91e42736b10f0fd6c17e2c6144.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/7/68/44.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "e536dd900ae6e391eaa13615edaa9246.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/7/68/45.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "fdf16103134322facef573ce9c6be48d.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/8/135/89.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "7d2290ce5b9425f334c0381a945811fd.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/8/135/90.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "7d4b3374e3ca1a973daabdc592704aeb.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/8/135/91.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "8cf65a70d20db39613571438ef6f3a7e.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/8/136/89.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "03ae64ab462243b8f87f5fb38956c01b.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/8/136/90.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "156e738101f8cfbb9dc8441767e4b341.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/8/136/91.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d474e212e785db7af6b84e511a866da8.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/270/179.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "54287e70f225b99867ab6295ee46eb5c.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/270/180.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "6998d36496aa9ec51a61b9cd9515e4a4.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/270/181.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d0d8ed68b887f673b8cecc9fefff26de.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/270/182.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "c943ee1aba74cd82972dc335e2be6cfb.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/271/179.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "39893e5366cdacffb63771f2bc73a858.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/271/180.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "b25a3239a38e1e841f87662f5e10cdbb.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/271/181.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "affc7fc4521808cd91f343a68ae94a59.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/271/182.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "db32b2bc998b515eab76d440c0258ea3.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/272/179.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "63610c03424cc6e88c1c9caa49106e2c.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/272/180.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "7acb1f3a2c272608033e922e7ef7d103.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/272/181.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "8c8b48672c5b24c9b3950a6dbb7f1778.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/272/182.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "520ec1dcbd83538c337e421d83511103.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/273/179.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "a2e47d0b8a8eb06a8e1b3b3141b78100.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/273/180.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "4b4954aa4dc223e90bfc44947dddb386.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/273/181.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "386965367856e8676219eebba8a26012.png"
+  },
+  {
+    "Key": "GET https://tile.openstreetmap.org/9/273/182.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "bc4ea40180c5c30f8aae98da42a8109a.png"
+  }
+]

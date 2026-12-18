@@ -36,8 +36,7 @@ internal static class NetworkGuard
     private static IWebProxy? _originalProxy;
     private static bool _isInstalled;
 
-    public static bool IsNetworkAllowed =>
-        string.Equals(Environment.GetEnvironmentVariable(EnvironmentVariable), "allow", StringComparison.OrdinalIgnoreCase);
+    public static bool IsNetworkAllowed => HttpRecorder.Mode != HttpTestMode.Replay && !SqliteConversion.IsActive;
 
     public static void Install()
     {

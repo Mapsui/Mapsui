@@ -18,22 +18,24 @@ internal static class CacheHelper
     public static void InitCaches()
     {
         // Tile Cache
-        OpenStreetMap.DefaultCache ??= File.ReadFromCacheFolder("OpenStreetMap");
-        BingArial.DefaultCache ??= File.ReadFromCacheFolder("BingArial");
-        BingHybrid.DefaultCache ??= File.ReadFromCacheFolder("BingHybrid");
-        Michelin.DefaultCache ??= File.ReadFromCacheFolder("Michelin");
-        TiledWmsSample.DefaultCache ??= File.ReadFromCacheFolder("TiledWmsSample");
-        TmsSample.DefaultCache ??= File.ReadFromCacheFolder("TmsSample");
-        WmtsSample.DefaultCache ??= File.ReadFromCacheFolder("WmtsSample");
-        WmtsZurichSample.DefaultCache ??= File.ReadFromCacheFolder("WmtsZurichSample");
-        CustomPointStyleShaderSample.DefaultCache ??= File.ReadFromCacheFolder("BKGTopPlusGrey");
+        OpenStreetMap.DefaultCache ??= Get("OpenStreetMap");
+        BingArial.DefaultCache ??= Get("BingArial");
+        BingHybrid.DefaultCache ??= Get("BingHybrid");
+        Michelin.DefaultCache ??= Get("Michelin");
+        TiledWmsSample.DefaultCache ??= Get("TiledWmsSample");
+        TmsSample.DefaultCache ??= Get("TmsSample");
+        WmtsSample.DefaultCache ??= Get("WmtsSample");
+        WmtsZurichSample.DefaultCache ??= Get("WmtsZurichSample");
+        CustomPointStyleShaderSample.DefaultCache ??= Get("BKGTopPlusGrey");
 
         // Url Cache
-        WmsProvider.DefaultCache ??= File.ReadFromCacheFolder("WmsSample");
-        WFSProvider.DefaultCache ??= File.ReadFromCacheFolder("WfsSample");
-        ArcGISImageServiceSample.DefaultCache ??= File.ReadFromCacheFolder("ArcGisImageServiceSample");
-        ArcGISDynamicServiceSample.DefaultCache ??= File.ReadFromCacheFolder("ArcGisImageServiceSample");
+        WmsProvider.DefaultCache ??= Get("WmsSample");
+        WFSProvider.DefaultCache ??= Get("WfsSample");
+        ArcGISImageServiceSample.DefaultCache ??= Get("ArcGisImageServiceSample");
+        ArcGISDynamicServiceSample.DefaultCache ??= Get("ArcGisImageServiceSample");
     }
+
+    private static SqliteConversion.ConvertingCache Get(string name) => new(File.ReadFromCacheFolder(name));
 
     /// <summary> Nullifies the caches for the samples. </summary>
     public static void NullifyCaches()

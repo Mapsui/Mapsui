@@ -1,0 +1,14 @@
+[
+  {
+    "Key": "GET http://depth.openseamap.org/geoserver/ows?SERVICE=WMS\u0026REQUEST=GetMap\u0026BBOX=37.4688308273625,6.7499552751,46.2665496384375,18.4802470232\u0026SERVICE=WMS\u0026WIDTH=800\u0026Height=600\u0026Layers=openseamap:contour2\u0026FORMAT=image/png\u0026CRS=EPSG:4326\u0026VERSION=1.3.0\u0026TRANSPARENT=true\u0026Styles=",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "fbd15e01e1b989400d5f649962e3228f.png"
+  },
+  {
+    "Key": "GET https://depth.openseamap.org/geoserver/ows?SERVICE=WMS\u0026REQUEST=GetCapabilities\u0026VERSION=1.3.0",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "ece59a073e96ff9e3164fb50541b48a7.xml"
+  }
+]

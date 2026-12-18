@@ -1,0 +1,14 @@
+[
+  {
+    "Key": "GET https://www.ogd.stadt-zuerich.ch/mapproxy/wmts/1.0.0/Stadtplan/default/eCH0056/00/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d22fd848c8e4e405b5525dc5ca36982e.png"
+  },
+  {
+    "Key": "GET https://www.ogd.stadt-zuerich.ch/mapproxy/wmts/1.0.0/WMTSCapabilities.xml",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "0c7333d506c346db9c662b796f3ee20b.xml"
+  }
+]

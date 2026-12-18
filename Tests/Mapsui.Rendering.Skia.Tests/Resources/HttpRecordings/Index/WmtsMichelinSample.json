@@ -1,0 +1,128 @@
+[
+  {
+    "Key": "GET https://bertt.github.io/wmts/capabilities/michelin.xml",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "4342c7457e879d7a717f76c37dbfc205.xml"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=1\u0026x=0\u0026y=0\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "95d19d9b295f1e09a89a34a5445649fe.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=1\u0026x=0\u0026y=1\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "f2321719598b15c5e8776da600c1bac3.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=1\u0026x=1\u0026y=0\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "ceab2d3bddae153f17b5459eedb1a9fd.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=1\u0026x=1\u0026y=1\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "1ab5b946d82669674ba532693eb05fda.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=0\u0026y=0\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "7c761e686d7fcb99ff258de4505aa456.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=0\u0026y=1\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d89d579758f0e3c611122b42acccbd61.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=0\u0026y=2\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "542f9366d94746e8758ca9f9330e68ba.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=0\u0026y=3\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "05323aef224dc94324ce532d839505f9.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=1\u0026y=0\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "313f498fb0cf84da9149e76a7c63d124.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=1\u0026y=1\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "e6ad839f322aa085192b8e4beba25bcc.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=1\u0026y=2\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d1b933fb168457cf6e5a46c81849be0b.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=1\u0026y=3\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "8a7f670d02846a5355199df2446b6620.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=2\u0026y=0\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "454483bc10d885cd865a1ef105c96f42.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=2\u0026y=1\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "c69939b49adad75793ed86c14b59dd25.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=2\u0026y=2\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "69e711b2c3dcb5c68ee062b5e94604a6.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=2\u0026y=3\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "3a275e73af91e2b71b68244c4f9cb73e.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=3\u0026y=0\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "a94336fe3ead7dcad55872ccb868de17.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=3\u0026y=1\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "f62f492452a798e1b34fa34335b7af20.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=3\u0026y=2\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "60bf5d2582b9edc89beeeef395729423.png"
+  },
+  {
+    "Key": "GET https://map1.viamichelin.com/map/mapdirect?map=viamichelin\u0026z=2\u0026x=3\u0026y=3\u0026format=png\u0026version=202301111200\u0026layer=background\u0026protocol=https",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "dcdf362a5173aba772c2183f3bab3d8a.png"
+  }
+]
