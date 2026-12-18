@@ -147,13 +147,20 @@ public class MapRegressionTests
                     using var originalStream = File.ReadFromOriginalRegressionFolder(fileName);
                     if (originalStream == null)
                     {
+                        File.WriteToChangedRegressionFolder(fileName, bitmap);
                         Assert.Inconclusive($"No Regression Test Data for {sample.Name}");
                     }
                     else
                     {
                         var generatedPath = File.GetGeneratedRegressionPath(fileName);
                         var originalPath = File.GetOriginalRegressionPath(fileName);
-                        Assert.That(BitmapComparer.Compare(originalStream, bitmap, 1, 0.995), Is.True,
+                        var isEqual = BitmapComparer.Compare(originalStream, bitmap, 1, 0.995);
+                        // A passing test also clears the image of an earlier failed run or retry.
+                        if (isEqual)
+                            File.DeleteFromChangedRegressionFolder(fileName);
+                        else
+                            File.WriteToChangedRegressionFolder(fileName, bitmap);
+                        Assert.That(isEqual, Is.True,
                             $"Fail in sample '{sample.Name}' in category '{sample.Category}'. Image compare failed. The generated image is not equal to the reference image.\n" +
                             $"Generated: file:///{generatedPath.Replace('\\', '/')}\n" +
                             $"Reference: file:///{originalPath.Replace('\\', '/')}");

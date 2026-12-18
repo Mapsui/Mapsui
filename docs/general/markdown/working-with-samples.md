@@ -84,4 +84,4 @@ The first run will be **Inconclusive** because no reference image exists yet —
 .\Scripts\CopyGeneratedImagesOverOriginalImages.ps1
 ```
 
-Then revert any files that were not touched by your change to keep binary diffs minimal. Subsequent runs should report **Passed**.
+The script copies only images whose test failed or had no reference image, so the reference images of passing tests stay untouched. Subsequent runs should report **Passed**. See [Rendering Tests](rendering-tests.md) for how to keep reference-image updates rare.

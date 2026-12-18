@@ -90,7 +90,7 @@ dotnet test Tests/Mapsui.Rendering.Skia.Tests --filter "TestSampleAsync"
 ```ps
 .\Scripts\CopyGeneratedImagesOverOriginalImages.ps1
 ```
-Then revert any files that were not actually affected by your change (avoid unnecessary binary diffs in git history).
+The script copies only the images whose test failed or had no reference image. Never replace the reference image of a passing test: every image version stays in Git history forever. See the rules in `.agents/skills/regression-tests/SKILL.md` under *Keeping reference-image rewrites rare*.
 
 ### Sample registration — automatic via source generator
 Samples **do not need to be manually registered**. The `Mapsui.Sample.SourceGenerator` (in `SourceGenerators/`) scans all classes that implement `ISample`, `ISampleBase`, `ISampleTest`, or `IMapViewSample` at build time and generates a `Samples.Register()` method in the assembly. Adding a new sample class that implements one of these interfaces is sufficient — no call to `AllSamples.Register()` is needed. The regression tests in `Mapsui.Rendering.Skia.Tests` pick up samples through the same mechanism.
