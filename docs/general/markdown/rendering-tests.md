@@ -58,3 +58,5 @@ Keep reference-image updates rare, because every version of a binary file stays 
 - Update only for an intended change. A failure caused by something else is fixed in the code or the test.
 - Update once at the end of a pull request, and name the changed images and the reason in the pull request description.
 - Make samples deterministic before giving them a reference image: no live data (use the test cache), no clocks or randomness without a fixed seed, and embedded fonts where text matters.
+
+The tests cannot reach outside servers: a request that is not in the test cache fails the test and names the URL. To record missing responses, set the environment variable `MAPSUI_TEST_NETWORK` to `allow`, run the test, and copy the changed file from `bin\Debug\net9.0\Resources\Cache` to `Tests\Mapsui.Rendering.Skia.Tests\Resources\Cache`.

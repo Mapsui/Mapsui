@@ -22,6 +22,7 @@ using Mapsui.Utilities;
 using Mapsui.Widgets;
 using Mapsui.Widgets.InfoWidgets;
 using NUnit.Framework;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -86,6 +87,18 @@ public class MapRegressionTests
             .. (TestConfiguration.IsExperimentalRenderer ? [] : ExperimentalOnlySamples),
         ];
 
+    // Well under the 60 second hang timeout of the CI test run (--blame-hang-timeout:60s). A sample that
+    // takes longer then fails on its own, with its name, instead of killing the whole run.
+    private static readonly TimeSpan _timeLimit = TimeSpan.FromSeconds(30);
+
+    // Requests that the real server cannot answer either, so there is nothing to record. Blocking them changes
+    // nothing about the image. Keep this list short and give each its reason.
+    private static readonly string[] _unavailableRequests =
+    [
+        // Michelin's level 0 tile has returned a server error since at least 2021 (see WmtsMichelinSample).
+        "https://map1.viamichelin.com/map/mapdirect?map=viamichelin&z=0&x=0&y=0&",
+    ];
+
     [Test]
     [Retry(5)]
     [TestCaseSource(nameof(RegressionSamples))]
@@ -100,7 +113,12 @@ public class MapRegressionTests
             // images we disable it for now. Perhaps we want logging to be part of the test image in some cases.
             LoggingWidget.ShowLoggingInMap = ActiveMode.No; // We do not want logging in the mag
             SampleHelper.ConsoleLog(LogLevel.Debug, $"Start MapRegressionTest {sample.GetType().Name}", null);
-            await TestSampleAsync(sample, true).ConfigureAwait(false);
+            var test = TestSampleAsync(sample, true);
+            if (await Task.WhenAny(test, Task.Delay(_timeLimit)).ConfigureAwait(false) != test)
+                // An exception, not an assertion: NUnit retries failures but not errors, and a retry would
+                // only take the run past the hang timeout after all.
+                throw new TimeoutException($"Sample '{sample.Name}' did not finish within {_timeLimit.TotalSeconds} seconds.");
+            await test.ConfigureAwait(false);
         }
         finally
         {
@@ -115,6 +133,7 @@ public class MapRegressionTests
         {
             // Arrange
             var fileName = sample.GetType().Name + ".Regression.png";
+            _ = NetworkGuard.TakeBlockedRequests(); // Forget requests that earlier tests left running.
             using var mapControl = await SampleHelper.InitMapAsync(sample).ConfigureAwait(false);
             var map = mapControl.Map;
             await SampleHelper.DisplayMapAsync(mapControl).ConfigureAwait(false);
@@ -144,6 +163,14 @@ public class MapRegressionTests
                 // Assert
                 if (compareImages)
                 {
+                    var blockedRequests = NetworkGuard.TakeBlockedRequests()
+                        .Where(u => !_unavailableRequests.Any(p => u.StartsWith(p, StringComparison.Ordinal)))
+                        .ToList();
+                    if (blockedRequests.Count > 0)
+                        Assert.Fail($"Sample '{sample.Name}' requested data that is not in the test cache. Tests may not " +
+                            $"reach outside servers. Add the responses to the cache, or exclude the sample with the reason. " +
+                            $"Blocked requests:\n{NetworkGuard.FormatBlockedRequests(blockedRequests)}");
+
                     using var originalStream = File.ReadFromOriginalRegressionFolder(fileName);
                     if (originalStream == null)
                     {

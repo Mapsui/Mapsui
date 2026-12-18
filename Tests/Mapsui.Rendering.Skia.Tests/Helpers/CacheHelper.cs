@@ -45,6 +45,7 @@ internal static class CacheHelper
         Michelin.DefaultCache = null;
         TiledWmsSample.DefaultCache = null;
         TmsSample.DefaultCache = null;
+        WmtsSample.DefaultCache = null;
         WmtsZurichSample.DefaultCache = null;
         CustomPointStyleShaderSample.DefaultCache = null;
 

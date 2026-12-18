@@ -37,6 +37,13 @@ public class MapLiveTests
         CacheHelper.NullifyCaches();
     }
 
+    // These tests exist to reach the real servers, so they lift the guard that the rest of the assembly runs under.
+    [OneTimeSetUp]
+    public void AllowNetwork() => NetworkGuard.Uninstall();
+
+    [OneTimeTearDown]
+    public void BlockNetwork() => NetworkGuard.Install();
+
     public static object[] LiveSamples => _liveSamples ??=
     [
         .. AllSamples.GetSamples().Where(f => ExcludedSamples
