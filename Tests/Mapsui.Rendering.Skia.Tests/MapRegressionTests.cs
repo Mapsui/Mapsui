@@ -62,6 +62,8 @@ public class MapRegressionTests
         new WmsBasilicataSample(), // Times out,
         new RasterizingTileLayerWithThousandsOfPolygonsSample(), // Crashes on the build server. Perhaps a memory limitation.
         new WfsGeometryFilterSample(), // Crashes on the build server.
+        new Wfs2_0Sample(), // Its server (vogis.cnv.at) is down and GetFeature is not in the sqlite cache, so the test hangs.
+        new WfsPointsSample(), // Its server (vogis.cnv.at) is down and GetFeature is not in the sqlite cache, so the test hangs.
         new RasterizingTileLayerWithDynamicPointsSample(), // Changes because it is dynamic.
         new ArcGISImageServiceSample(), // Changes and we did not cache the reponse in the sqlite yet.
     ];

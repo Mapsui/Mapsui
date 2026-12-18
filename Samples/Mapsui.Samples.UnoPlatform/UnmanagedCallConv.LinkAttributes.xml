@@ -1,0 +1,13 @@
+<linker>
+  <!--
+    Workaround for https://github.com/dotnet/runtime/issues/136351: the .NET 10 browser-wasm AOT compiler
+    aborts (sgen-alloc.c:409) on P/Invokes with [UnmanagedCallConv(CallConvs = ...)], which SkiaSharp 4.157+
+    and HarfBuzzSharp 15 put on all their bindings. WebAssembly has a single calling convention, so removing
+    the attribute changes nothing at run time. The csproj passes this file to the trimmer for AOT builds only.
+  -->
+  <assembly fullname="System.Private.CoreLib">
+    <type fullname="System.Runtime.InteropServices.UnmanagedCallConvAttribute">
+      <attribute internal="RemoveAttributeInstances" />
+    </type>
+  </assembly>
+</linker>
