@@ -47,6 +47,14 @@
   -->
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-browserwasm' and '$(MapsuiUnoAot)' == 'true'">
     <WasmShellMonoRuntimeExecutionMode>InterpreterAndAOT</WasmShellMonoRuntimeExecutionMode>
+    <!--
+      The .NET 10 AOT compiler crashes on the [UnmanagedCallConv] attribute that SkiaSharp 4.157+ and
+      HarfBuzzSharp 15 carry (dotnet/runtime#136351), so strip it while trimming. Remove this once the
+      SkiaSharp and HarfBuzzSharp WebAssembly packages do it themselves (mono/SkiaSharp#5967, released
+      after 4.159.0) or .NET 10 gets the compiler fix (dotnet/runtime#138667).
+      _ExtraTrimmerArgs is an internal property; SkiaSharp's own fix relies on it as well.
+    -->
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes &quot;$(MSBuildThisFileDirectory)UnmanagedCallConv.LinkAttributes.xml&quot;</_ExtraTrimmerArgs>
   </PropertyGroup>
 
   <ItemGroup>

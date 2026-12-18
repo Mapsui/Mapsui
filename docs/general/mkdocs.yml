@@ -55,6 +55,7 @@ nav:
 
   - Contributing to Mapsui:
     - 'open-source-contributor-guidelines.md'
+    - 'building-mapsui.md'
     - 'code-quality-standards.md'
     - 'mapsui-architecture-principles.md'
     - 'working-with-samples.md'
