@@ -19,6 +19,7 @@ These instructions guide any coding agent working in this repository.
 - Primary language: C# (.NET).
 - Build and test the affected projects according to the validation policy in `AGENTS.md`; do not use an unscoped solution build as the default validation command.
 - Full-checklist validation includes the supported Android projects and therefore requires the Android SDK and .NET Android workloads.
+- When a build or restore fails on SDKs, workloads or platform tools, read [Building Mapsui](../../docs/general/markdown/building-mapsui.md) before trying fixes.
 - Check formatting with the same `dotnet format ... --verify-no-changes` commands used by CI.
 - Respect solution/project configurations and any Directory.Build.props/targets.
 
