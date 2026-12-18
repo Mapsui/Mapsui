@@ -29,7 +29,7 @@ public sealed partial class MainPageLarge : ContentPage, IDisposable
         var test = listView ?? throw new InvalidOperationException();
         var test2 = featureInfo ?? throw new InvalidOperationException();
 
-        _allSamples = AllSamples.GetSamples() ?? [];
+        _allSamples = AllSamples.GetVisibleSamples() ?? [];
 
         var categories = _allSamples.Select(s => s.Category).Distinct().OrderBy(c => c);
         picker!.ItemsSource = categories.ToList();

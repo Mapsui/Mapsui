@@ -36,7 +36,7 @@ public partial class Window1
     {
         var selectedCategory = CategoryComboBox.SelectedValue?.ToString() ?? "";
         SampleList.Children.Clear();
-        foreach (var sample in AllSamples.GetSamples().Where(s => s.Category == selectedCategory))
+        foreach (var sample in AllSamples.GetVisibleSamples().Where(s => s.Category == selectedCategory))
             SampleList.Children.Add(CreateRadioButton(sample));
 
         var firstRadioButton = (RadioButton)SampleList.Children[0];
@@ -53,7 +53,7 @@ public partial class Window1
     {
         Common.Samples.Register();
 
-        var categories = AllSamples.GetSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
+        var categories = AllSamples.GetVisibleSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
         foreach (var category in categories)
         {
             CategoryComboBox.Items.Add(category);

@@ -16,7 +16,7 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
-        var allSamples = AllSamples.GetSamples() ?? new List<ISampleBase>();
+        var allSamples = AllSamples.GetVisibleSamples() ?? new List<ISampleBase>();
         Categories = new ObservableCollection<string>(allSamples.Select(s => s.Category).Distinct().OrderBy(c => c));
         selectedCategory = Categories.First();
         PopulateSamples(selectedCategory);
@@ -47,7 +47,7 @@ public partial class MainViewModel : ObservableObject
 
     private void PopulateSamples(string selectedCategory)
     {
-        var samples = AllSamples.GetSamples().OfType<ISampleBase>().Where(s => s.Category == selectedCategory);
+        var samples = AllSamples.GetVisibleSamples().OfType<ISampleBase>().Where(s => s.Category == selectedCategory);
         Samples.Clear();
         foreach (var sample in samples)
         {

@@ -1,8 +1,6 @@
 #if NET10_0_OR_GREATER
 using Mapsui.Extensions;
 using Mapsui.Projections;
-using Mapsui.Widgets;
-using Mapsui.Widgets.BoxWidgets;
 using Mapsui.Widgets.InfoWidgets;
 using System;
 using System.Threading.Tasks;
@@ -23,14 +21,14 @@ public sealed class VecTilesSample : ISample
 
     public string Name => "VecTiles";
     public string Category => "VecTiles";
+    // VecTiles.NET 0.6.0 could not run on the single-threaded browser runtime. 0.6.1 loads the style
+    // asynchronously, but has not been tested there yet.
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "VecTiles.NET has not been tested on the single-threaded browser runtime."
+        : null;
 
     public async Task<Map> CreateMapAsync()
     {
-        // VecTiles.NET 0.6.0 could not run on the single-threaded browser runtime. 0.6.1 loads the style
-        // asynchronously, but has not been tested there yet.
-        if (OperatingSystem.IsBrowser())
-            return CreateNotSupportedMap();
-
         // Use CreateAsync, not the constructor: the constructor blocks until the style file is downloaded.
         var tileSource = await MLRenderedTileSource.CreateAsync(_styleUrl);
         var tileLayer = new RenderedTileLayer(tileSource) { Name = "VecTiles" };
@@ -48,20 +46,6 @@ public sealed class VecTilesSample : ISample
         var (x, y) = SphericalMercator.FromLonLat(lon, lat);
         map.Navigator.CenterOnAndZoomTo(new MPoint(x, y), zoom.ToResolution());
 
-        return map;
-    }
-
-    private static Map CreateNotSupportedMap()
-    {
-        var map = new Map();
-        map.Widgets.Add(new TextBoxWidget
-        {
-            Text = "The VecTiles.NET sample is not available in the browser yet.",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Padding = new MRect(8),
-            CornerRadius = 4,
-        });
         return map;
     }
 }

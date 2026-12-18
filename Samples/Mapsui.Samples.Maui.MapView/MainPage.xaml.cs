@@ -23,7 +23,7 @@ public partial class MainPage : ContentPage
         // nullable warning workaround"
         var test = listView ?? throw new InvalidOperationException();
 
-        allSamples = AllSamples.GetSamples() ?? new List<ISampleBase>();
+        allSamples = AllSamples.GetVisibleSamples() ?? new List<ISampleBase>();
 
         var categories = allSamples.Select(s => s.Category).Distinct().OrderBy(c => c);
         picker!.ItemsSource = categories.ToList<string>();

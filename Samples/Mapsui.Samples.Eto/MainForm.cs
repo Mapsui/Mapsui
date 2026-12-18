@@ -69,7 +69,7 @@ public class MainForm : Form
     {
         var selectedCategory = CategoryComboBox.SelectedValue?.ToString() ?? "";
         SampleList.Items.Clear();
-        foreach (var sample in AllSamples.GetSamples().Where(s => s.Category == selectedCategory))
+        foreach (var sample in AllSamples.GetVisibleSamples().Where(s => s.Category == selectedCategory))
             SampleList.Items.Add(CreateRadioButton(sample));
 
         if (SampleList.Items.First().Control is RadioButton radioButton)
@@ -85,7 +85,7 @@ public class MainForm : Form
     {
         Common.Samples.Register();
 
-        var categories = AllSamples.GetSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
+        var categories = AllSamples.GetVisibleSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
         foreach (var category in categories)
         {
             CategoryComboBox.Items.Add(category);

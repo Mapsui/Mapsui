@@ -137,7 +137,7 @@ public partial class SampleWindow : Form
     {
         Common.Samples.Register();
 
-        var categories = AllSamples.GetSamples().Select(s => s.Category).Distinct().OrderBy(c => c).ToArray();
+        var categories = AllSamples.GetVisibleSamples().Select(s => s.Category).Distinct().OrderBy(c => c).ToArray();
 
         _categoryComboBox.Items.AddRange(categories);
 
@@ -150,7 +150,7 @@ public partial class SampleWindow : Form
 
         _sampleList.Controls.Clear();
 
-        foreach (var sample in AllSamples.GetSamples().Where(s => s.Category == selectedCategory).Reverse())
+        foreach (var sample in AllSamples.GetVisibleSamples().Where(s => s.Category == selectedCategory).Reverse())
         {
             _sampleList.Controls.Add(CreateRadioButton(sample));
         }

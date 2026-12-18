@@ -134,7 +134,7 @@ public partial class Page1 : ComponentBase
     {
         Common.Samples.Register();
 
-        var categories = AllSamples.GetSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
+        var categories = AllSamples.GetVisibleSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
         foreach (var category in categories)
         {
             Categories.Add(category);
@@ -143,7 +143,7 @@ public partial class Page1 : ComponentBase
 
     private void FillSamples()
     {
-        var list = AllSamples.GetSamples().Where(s => s.Category == CategoryId).OrderBy(c => c.Name);
+        var list = AllSamples.GetVisibleSamples().Where(s => s.Category == CategoryId).OrderBy(c => c.Name);
         Samples.Clear();
         MapSamples.Clear();
         Samples.AddRange(list.Select(f => f.Name));

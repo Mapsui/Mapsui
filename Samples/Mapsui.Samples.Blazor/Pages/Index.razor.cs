@@ -223,7 +223,7 @@ public sealed partial class Index : IDisposable
     {
         Common.Samples.Register();
 
-        var categories = AllSamples.GetSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
+        var categories = AllSamples.GetVisibleSamples().Select(s => s.Category).Distinct().OrderBy(c => c);
         foreach (var category in categories)
         {
             SampleCategories.Add(category);
@@ -232,7 +232,7 @@ public sealed partial class Index : IDisposable
 
     private void FillSamples()
     {
-        var list = AllSamples.GetSamples().Where(s => s.Category == SampleCategory).OrderBy(c => c.Name);
+        var list = AllSamples.GetVisibleSamples().Where(s => s.Category == SampleCategory).OrderBy(c => c.Name);
         SampleNames.Clear();
         MapSamples.Clear();
         SampleNames.AddRange(list.Select(f => f.Name));

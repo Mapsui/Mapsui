@@ -1,3 +1,4 @@
 {
-  "experimentalRenderer": false
+  "experimentalRenderer": false,
+  "showHiddenSamples": false
 }

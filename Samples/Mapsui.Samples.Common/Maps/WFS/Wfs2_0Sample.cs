@@ -13,6 +13,8 @@ public class Wfs2_0Sample : ISample
 {
     public string Name => "WFS2.0";
     public string Category => "WFS";
+    // The regression test still runs this sample, from the cached responses.
+    public string? HiddenReason => "The WFS server vogis.cnv.at does not respond (2026-12).";
 
     private const string _crs = "EPSG:31254";
 

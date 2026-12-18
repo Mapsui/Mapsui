@@ -23,7 +23,16 @@ namespace Mapsui.Samples.Common;
 /// </summary>
 public static class SampleConfiguration
 {
-    public static bool IsExperimentalRenderer { get; } = ReadIsExperimental();
+    private static readonly SampleRendererConfig? _config = ReadRepositoryConfig();
+
+    public static bool IsExperimentalRenderer { get; } = _config?.ExperimentalRenderer == true;
+
+    /// <summary>
+    /// When true the sample apps also list the samples that have a <see cref="ISampleBase.HiddenReason"/>,
+    /// so that a hidden sample can be run while it is being repaired. Set <c>showHiddenSamples</c> in
+    /// <c>config.local.json</c>. Always false where the repository is not found, like on a device or a deployed app.
+    /// </summary>
+    public static bool ShowHiddenSamples { get; } = _config?.ShowHiddenSamples == true;
 
     /// <summary>
     /// Sets <see cref="DefaultRendererFactory.Create"/> according to the repository
@@ -38,14 +47,13 @@ public static class SampleConfiguration
             DefaultRendererFactory.Create = () => new Mapsui.Rendering.Skia.MapRenderer();
     }
 
-    private static bool ReadIsExperimental()
+    private static SampleRendererConfig? ReadRepositoryConfig()
     {
         var root = FindRepoRoot();
-        if (root == null) return false;
+        if (root == null) return null;
 
-        var cfg = ReadConfig(Path.Combine(root, "config.local.json"))
-                  ?? ReadConfig(Path.Combine(root, "config.json"));
-        return cfg?.ExperimentalRenderer == true;
+        return ReadConfig(Path.Combine(root, "config.local.json"))
+            ?? ReadConfig(Path.Combine(root, "config.json"));
     }
 
     /// <summary>
@@ -75,6 +83,7 @@ public static class SampleConfiguration
 internal sealed class SampleRendererConfig
 {
     public bool ExperimentalRenderer { get; set; }
+    public bool ShowHiddenSamples { get; set; }
 }
 
 [JsonSerializable(typeof(SampleRendererConfig))]
