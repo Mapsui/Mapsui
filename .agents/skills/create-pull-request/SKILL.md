@@ -9,15 +9,13 @@ Use only the `gh` CLI for GitHub operations in this workflow. Do not use an MCP 
 
 ## Preconditions
 
-The user must explicitly request creation of the pull request. That request authorizes only pull-request creation. Do not create or switch branches, commit, or push unless the user separately and explicitly requests the specific action.
-
-Expect the user to have committed and pushed the intended changes to the current remote branch before invoking this skill. Verify that state; do not alter Git history or the local or remote branch to prepare it for the PR.
+The user must explicitly request creation of the pull request. Which Git actions that request covers is set by *Git and GitHub actions* in `AGENTS.md`: it includes creating the branch the pull request needs and pushing it, and it includes committing only when the user also asked for a commit. Never rewrite history to prepare the pull request.
 
 Before creating the PR:
 
 1. Run `gh auth status` and stop with a clear explanation if authentication is unavailable.
-2. Determine the current branch and verify that the corresponding remote branch exists.
-3. Compare `git log origin/<branch> --oneline -10` with the intended changes. If the remote branch does not contain them, stop and ask the user to commit or push the changes themselves. Do not offer to perform those actions as part of PR creation.
+2. Determine the current branch. If it is the default branch, create a new branch for the work.
+3. If there are uncommitted changes that belong in the pull request and the user did not ask for a commit, ask before committing them. Then push the branch and compare `git log origin/<branch> --oneline -10` with the intended changes.
 4. Check whether a PR already exists with `gh pr view --json number,url,state,title`.
 
 ## Decide whether the PR is stacked
@@ -81,7 +79,7 @@ Add `--draft` only when the user requests a draft or the work is explicitly inco
 
 GitHub's native stack is more than a chain of ordinary PRs with dependent base branches. The PRs must also be linked through GitHub's stack API. Setting the base correctly without linking leaves GitHub showing that the PRs *can be stacked* rather than displaying the stack map.
 
-Use only the `link` operation from GitHub's official `gh-stack` extension for this repository workflow. Do not use `gh stack init`, `add`, `submit`, `push`, `rebase`, or `sync`; those commands can create, switch, rewrite, or push branches, which PR creation does not authorize.
+Use only the `link` operation from GitHub's official `gh-stack` extension for this repository workflow. Do not use `gh stack init`, `add`, `submit`, `push`, `rebase`, or `sync`; those commands can switch, rebase, or rewrite branches, which PR creation does not authorize.
 
 1. Identify the complete ordered chain of open PRs, bottom to top. Every branch must be in `Mapsui/Mapsui`, and each upper branch must descend linearly from the branch below it.
 2. For a new upper layer, create it with `gh pr create`, using the head branch of the PR immediately below it as `--base`. Keep the same title, body, label, and draft rules used for a normal PR.
