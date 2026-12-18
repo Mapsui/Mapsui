@@ -48,13 +48,33 @@ Image paths:
 .\Scripts\CopyGeneratedImagesOverOriginalImages.ps1
 ```
 
-Then run `git diff --name-only` and **revert every image that was not affected by your change** — avoid committing unrelated binary diffs.
+The script copies only the images whose test **failed** or was **Inconclusive** in the last run. The test writes those to `bin/Debug/net9.0/Resources/Images/ChangedRegression/`; a passing test removes its image from there. Then run `git status` and check that every changed image belongs to your change.
 
 Alternatively, copy a single image manually:
 ```powershell
 Copy-Item "Tests\Mapsui.Rendering.Skia.Tests\bin\Debug\net9.0\Resources\Images\GeneratedRegression\MySample.Regression.png" `
           "Tests\Mapsui.Rendering.Skia.Tests\Resources\Images\OriginalRegression\MySample.Regression.png" -Force
 ```
+
+---
+
+## Keeping reference-image rewrites rare
+
+Every new version of a reference image stays in the Git history forever and makes every clone bigger. Reference images are the largest part of the history of `main`, at about 330 MB. So:
+
+1. **A green test means hands off.** Never replace the reference image of a passing test, even when the new image differs slightly: the comparison tolerance (99.5% of the pixels within one colour step) exists to absorb those differences.
+2. **A failure is not a reason to update.** First decide whether the difference is intended. If it is not, fix the code or the test, not the image.
+3. **Update once, at the end of a pull request.** Not after each iteration: intermediate versions stay in history after a normal merge.
+4. **Name the changed images in the pull request description**, with the reason for each. A reviewer reverts any image that is unexplained.
+5. **No update for platform or machine differences.** An image that differs only on another operating system or machine shows a determinism problem; fix that instead.
+
+Make a sample's image stable before it gets a reference image:
+
+- **No live data.** A test that fetches from a live server changes whenever the server's data or style changes. Serve it from the test cache in `Tests/Mapsui.Rendering.Skia.Tests/Resources/Cache/`.
+- **No time, measurements or randomness in the picture.** Give random generators a fixed seed and keep clocks, timing figures and performance widgets out of the image.
+- **Embedded fonts rather than system fonts** where text matters, because system fonts differ between machines.
+- **Keep the image no bigger than the test needs.** Large photographic or raster-heavy images cost several MB per version.
+- **Bundle dependency upgrades that shift many images** (SkiaSharp, for example) into one pull request with one image update.
 
 ---
 
@@ -142,6 +162,6 @@ The project `.csproj` must have a matching `<EmbeddedResource>` entry. Mismatch 
 2. Run `dotnet test Tests/Mapsui.Rendering.Skia.Tests --filter "FullyQualifiedName~MySample"`.
 3. Result should be **Inconclusive** (no reference yet).
 4. **Visually inspect** the generated image in `GeneratedRegression/`.
-5. Copy it to `OriginalRegression/` (manually or via `CopyGeneratedImagesOverOriginalImages.ps1`).
+5. Copy it to `OriginalRegression/` (manually or via `CopyGeneratedImagesOverOriginalImages.ps1`, which copies only failed and new images). Check first that the image is stable; see *Keeping reference-image rewrites rare*.
 6. Re-run — should now be **Passed**.
 7. If the sample uses `FontSource` / RTK / emoji, add it to `ExperimentalOnlySamples` in `MapRegressionTests.cs` and generate the reference with the experimental renderer.

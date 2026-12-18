@@ -9,6 +9,9 @@ internal static class File
     private static readonly string _imagesFolder = Path.Combine(AssemblyDirectory, "Resources", "Images");
     private static readonly string _imagesOriginalRegressionFolder = Path.Combine(AssemblyDirectory, "Resources", "Images", "OriginalRegression");
     private static readonly string _imagesGeneratedRegressionFolder = Path.Combine(AssemblyDirectory, "Resources", "Images", "GeneratedRegression");
+    // Holds only the images whose test failed or had no reference image, so that the update script
+    // never overwrites a reference image of a passing test with a file that differs by a few bytes.
+    private static readonly string _imagesChangedRegressionFolder = Path.Combine(AssemblyDirectory, "Resources", "Images", "ChangedRegression");
     private static readonly string _cacheFolder = Path.Combine(AssemblyDirectory, "Resources", "Cache");
 
     static File()
@@ -19,6 +22,17 @@ internal static class File
     public static void WriteToGeneratedRegressionFolder(string fileName, MemoryStream? stream)
     {
         WriteToGeneratedImagesFolder(_imagesGeneratedRegressionFolder, fileName, stream);
+    }
+
+    public static void WriteToChangedRegressionFolder(string fileName, MemoryStream? stream)
+    {
+        WriteToGeneratedImagesFolder(_imagesChangedRegressionFolder, fileName, stream);
+    }
+
+    public static void DeleteFromChangedRegressionFolder(string fileName)
+    {
+        var filePath = Path.Combine(_imagesChangedRegressionFolder, fileName);
+        if (System.IO.File.Exists(filePath)) System.IO.File.Delete(filePath);
     }
 
     private static void WriteToGeneratedImagesFolder(string folderName, string fileName, MemoryStream? stream)

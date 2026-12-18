@@ -46,8 +46,15 @@ If after code changes there are expected changes in the generated files they sho
 
     {Mapsui.slnx folder}\Tests\Mapsui.Rendering.Skia.Tests\Resources\Images\OriginalRegression
     
-My way of working is like this. I copy all generated files over the original files with this command:
+Use this command:
 ```powershell
 PS> .\Scripts\CopyGeneratedImagesOverOriginalImages.ps1
 ```
-Then there will be many git changes because smaller differences have been accepted by the tests in the past. You need to revert all files that did not cause a test to fail. This is because we want to reduce the number of changes in our git history, especially if they are binary files.
+It copies only the images whose test failed or had no reference image in the last run. The tests put those in `bin\Debug\net9.0\Resources\Images\ChangedRegression`.
+
+Keep reference-image updates rare, because every version of a binary file stays in the Git history and makes every clone bigger:
+
+- Never replace the reference image of a passing test, even if the new image differs slightly. The tolerance of the comparison is there for exactly that.
+- Update only for an intended change. A failure caused by something else is fixed in the code or the test.
+- Update once at the end of a pull request, and name the changed images and the reason in the pull request description.
+- Make samples deterministic before giving them a reference image: no live data (use the test cache), no clocks or randomness without a fixed seed, and embedded fonts where text matters.
