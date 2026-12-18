@@ -20,6 +20,10 @@ For every code change, choose one validation level before editing and reassess i
 
 Documentation-only and agent-tooling-only changes normally need relevant structural checks rather than the checklist skill. State the chosen level, why it is sufficient, and the checks actually run.
 
+## Process improvements
+
+After every finished change, at any validation level and also for documentation-only and agent-tooling-only changes, look back at what slowed the work down and end your report with a `## Process improvements` section. Follow the *Process improvements* section of `.agents/skills/checklist/SKILL.md`; when the checklist skill is not otherwise selected, read only that section.
+
 ## Mockups
 
 Design mockups — landing pages, UI concepts, visual explorations — belong in the `mockups/` folder in the repository root. Do not build them in a cloud workspace, a scratch directory, or an embedded preview: they are reviewed by opening the file locally in a browser.
