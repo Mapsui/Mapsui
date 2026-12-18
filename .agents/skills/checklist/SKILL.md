@@ -50,7 +50,7 @@ If coverage becomes uncertain, tests fail unexpectedly, or the change expands ac
 
 Include every item below. A missing local prerequisite is setup work, not a reason to silently omit a check.
 
-1. **Environment** — Confirm the SDK selected by `global.json` works. Ensure required workloads and platform SDKs are installed, including the .NET Android workload, Android SDK, and a compatible Java SDK. If Android dependencies are missing, use .NET for Android's `InstallAndroidDependencies` target against a supported Android project, accept the SDK licenses, and set user-level `ANDROID_HOME` and `JAVA_HOME` to the installed locations. Do not commit machine-specific SDK paths. Use the setup reflected in `.github/workflows/dotnet.yml` when local setup is incomplete. See *Local environment pitfalls* below.
+1. **Environment** — Confirm the SDK selected by `global.json` works. Ensure required workloads and platform SDKs are installed, including the .NET Android workload, Android SDK, and a compatible Java SDK. If Android dependencies are missing, use .NET for Android's `InstallAndroidDependencies` target against a supported Android project, accept the SDK licenses, and set user-level `ANDROID_HOME` and `JAVA_HOME` to the installed locations. Do not commit machine-specific SDK paths. Use the setup reflected in `.github/workflows/dotnet.yml` when local setup is incomplete. For build environment errors (SDK not found, missing workloads, missing runtime), see [Building Mapsui](../../../docs/general/markdown/building-mapsui.md).
 2. **Affected builds** — Build every changed project and its affected dependents.
 3. **Android builds** — Always build the supported Android surfaces in Debug:
    - `Mapsui.UI.Android/Mapsui.UI.Android.csproj`
@@ -95,14 +95,14 @@ If you cannot start a subagent, say so in the report, so the user knows the revi
 The last item of every checklist. Look back at the friction in this piece of work: commands that failed before they passed, setup that was missing, instructions that were wrong or silent, a mistake you made twice, a finding the review caught that a rule could have prevented. For each, ask what would prevent the whole kind of problem next time.
 
 - Suggest only reusable improvements to the workflow: these skills and instructions, scripts, test helpers, documentation, or code structure. Not follow-up work on the feature itself.
-- Put durable facts where they belong: environment pitfalls in this skill, project rules in `.agents/instructions/`, product and architecture knowledge in `docs/`.
+- Put durable facts where they belong: build environment pitfalls in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md), pitfalls that only agents hit in *Agent pitfalls* below, project rules in `.agents/instructions/`, product and architecture knowledge in `docs/`.
 - Do not implement the suggestions without the user's agreement. If nothing is worth suggesting, mark the item `N/A` and leave it out of the report.
 
-## Local environment pitfalls
+## Agent pitfalls
 
-Known traps on developer machines. Add to this list when *Process improvements* finds a new one.
+Build environment problems that developers hit too (SDK version, missing workloads, test host runtime, `ENDOFLINE`) are in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md). Read that page when a build or restore fails, and add new build environment pitfalls there.
 
-- **SDK version.** `global.json` pins an exact feature band with `latestPatch` roll-forward. If it is not installed, install it at user level with Microsoft's `dotnet-install` script into `~/.dotnet` rather than changing `global.json`.
-- **Test host cannot find a runtime.** A user-level SDK in `~/.dotnet` may lack the older runtimes the test projects target (for example `net9.0`). Run the user-level `dotnet` executable with `DOTNET_ROOT` pointing at the system install (`C:\Program Files\dotnet`) so the test host finds them.
+This list holds only the traps of agent tooling. Add to it when *Process improvements* finds a new one.
+
 - **Multi-line scripted edits.** A large Python or shell payload inside a bash heredoc can fail on quoting. Write the script to the scratchpad directory and run it from there.
-- **Line endings.** `.editorconfig` and `.gitattributes` require LF. Files written by agent tools or scripts on Windows often get CRLF, which `dotnet format whitespace` reports as `ENDOFLINE`. Normalize new files to LF. `ENDOFLINE` reports on files you did not touch come from the local checkout, not from your change. Judge only the changed files, and say so in the report.
+- **Line endings.** Files written by agent tools or scripts on Windows often get CRLF, while the repository requires LF. Normalize new files to LF before running the formatting check, and say in the report when `ENDOFLINE` reports come from files you did not touch.
