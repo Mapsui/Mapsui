@@ -12,9 +12,9 @@ using System.Net;
 using System.Net.Http;
 using System.Security;
 using System.Threading.Tasks;
-using Mapsui.Fetcher;
 using Mapsui.Cache;
 using Mapsui.Extensions;
+using Mapsui.Fetcher;
 using Mapsui.Logging;
 using Mapsui.Utilities;
 

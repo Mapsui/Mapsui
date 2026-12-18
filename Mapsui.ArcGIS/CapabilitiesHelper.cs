@@ -5,10 +5,10 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using BruTile;
-using Mapsui.Fetcher;
 using Mapsui.ArcGIS.DynamicProvider;
 using Mapsui.Cache;
 using Mapsui.Extensions;
+using Mapsui.Fetcher;
 using Mapsui.Logging;
 
 namespace Mapsui.ArcGIS;

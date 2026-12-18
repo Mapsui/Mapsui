@@ -31,6 +31,7 @@ nav:
   - 'mapsui-components.md'
   - 'working-with-layers.md'
   - 'async-fetching.md'
+  - 'http-client.md'
   - 'static-image-generation.md'
   - 'resolution.md'
   - 'projections.md'

@@ -1,4 +1,3 @@
-using Mapsui.Fetcher;
 using Mapsui.Logging;
 using System;
 using System.Collections.Generic;
@@ -8,6 +7,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Mapsui.Extensions;
+using Mapsui.Fetcher;
 
 namespace Mapsui.Providers.Wms;
 

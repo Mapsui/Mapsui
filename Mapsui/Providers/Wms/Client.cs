@@ -1,4 +1,3 @@
-using Mapsui.Fetcher;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -10,6 +9,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using Mapsui.Cache;
 using Mapsui.Extensions;
+using Mapsui.Fetcher;
 using Mapsui.Logging;
 using Mapsui.Styles;
 
