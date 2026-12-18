@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Mapsui.Fetcher;
 using Mapsui.Cache;
 using Mapsui.Extensions;
 using Mapsui.Logging;
@@ -72,7 +73,14 @@ public class ArcGisLegend
     {
         var uri = CreateRequestUrl(serviceUrl);
         var data = _urlPersistentCache?.Find(uri);
-        if (data == null)
+        if (data == null && SharedHttpClient.Client is { } sharedClient)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            using var response = await SharedHttpClient.SendAsync(sharedClient, request, _timeOut).ConfigureAwait(false);
+            data = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+            _urlPersistentCache?.Add(uri, data);
+        }
+        else if (data == null)
         {
             using var httpClient = CreateRequest(credentials);
             using var response = await httpClient.GetAsync(uri).ConfigureAwait(false);

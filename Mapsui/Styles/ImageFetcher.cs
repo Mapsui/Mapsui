@@ -1,4 +1,5 @@
-﻿using Mapsui.Extensions;
+﻿using Mapsui.Fetcher;
+using Mapsui.Extensions;
 using Mapsui.Logging;
 using System;
 using System.Collections.Concurrent;
@@ -97,14 +98,21 @@ public static class ImageFetcher
 
     private static Task<byte[]> LoadFromUrlAsync(Uri imageSource)
     {
+        if (SharedHttpClient.Client is { } client)
+            return LoadFromUrlAsync(imageSource, client);
         return LoadFromUrlAsync(imageSource, new HttpClientHandler { AllowAutoRedirect = true });
     }
 
     internal async static Task<byte[]> LoadFromUrlAsync(Uri imageSource, HttpMessageHandler handler)
     {
+        using var httpClient = new HttpClient(handler);
+        return await LoadFromUrlAsync(imageSource, httpClient).ConfigureAwait(false);
+    }
+
+    internal async static Task<byte[]> LoadFromUrlAsync(Uri imageSource, HttpClient httpClient)
+    {
         try
         {
-            using var httpClient = new HttpClient(handler);
             using HttpResponseMessage response = await httpClient.GetAsync(imageSource).ConfigureAwait(false);
             response.EnsureSuccessStatusCode(); // Throws an exception if the HTTP response status is unsuccessful
             // Read asynchronously. In Blazor WebAssembly the response stream is backed by the browser's Fetch API

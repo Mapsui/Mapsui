@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using Mapsui.Fetcher;
 using Mapsui.ArcGIS.Extensions;
 using Mapsui.Cache;
 using Mapsui.Extensions;
@@ -129,7 +130,14 @@ public class ArcGISImageServiceProvider : IProvider, IProjectingProvider
             try
             {
                 var bytes = _persistentCache?.Find(uri.ToString());
-                if (bytes == null)
+                if (bytes == null && SharedHttpClient.Client is { } sharedClient)
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+                    using var response = await SharedHttpClient.SendAsync(sharedClient, request, _timeOut).ConfigureAwait(false);
+                    bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                    _persistentCache?.Add(uri.ToString(), bytes);
+                }
+                else if (bytes == null)
                 {
                     using var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(_timeOut) };
                     using var response = await client.GetAsync(uri);

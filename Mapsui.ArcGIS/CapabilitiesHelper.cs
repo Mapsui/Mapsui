@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using BruTile;
+using Mapsui.Fetcher;
 using Mapsui.ArcGIS.DynamicProvider;
 using Mapsui.Cache;
 using Mapsui.Extensions;
@@ -107,11 +108,7 @@ public class CapabilitiesHelper
 
                 if (data == null)
                 {
-                    var handler = new HttpClientHandler();
-                    handler.SetCredentials(credentials ?? CredentialCache.DefaultCredentials);
-
-                    using var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(TimeOut) };
-                    using var response = await client.GetAsync(requestUri).ConfigureAwait(false);
+                    using var response = await GetAsync(requestUri, credentials).ConfigureAwait(false);
 
                     if (!response.IsSuccessStatusCode)
                     {
@@ -159,6 +156,20 @@ public class CapabilitiesHelper
                 OnCapabilitiesFailed(EventArgs.Empty);
             }
         });
+    }
+
+    private async Task<HttpResponseMessage> GetAsync(string requestUri, ICredentials? credentials)
+    {
+        if (SharedHttpClient.Client is { } sharedClient)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+            return await SharedHttpClient.SendAsync(sharedClient, request, TimeOut).ConfigureAwait(false);
+        }
+
+        var handler = new HttpClientHandler();
+        handler.SetCredentials(credentials ?? CredentialCache.DefaultCredentials);
+        using var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(TimeOut) };
+        return await client.GetAsync(requestUri).ConfigureAwait(false);
     }
 
     private static string RemoveTrailingSlash(string url)

@@ -1,3 +1,4 @@
+using Mapsui.Fetcher;
 using Mapsui.Logging;
 using System;
 using System.Collections.Generic;
@@ -88,6 +89,20 @@ public class GetFeatureInfo
 
     private async Task<byte[]> GetBytesAsync(string url)
     {
+        if (SharedHttpClient.Client is { } sharedClient)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            using var sharedResponse = await SharedHttpClient.SendAsync(sharedClient, request, TimeOut, HttpHeaders,
+                UserAgent ?? "If you use Mapsui please specify a user-agent specific to your app").ConfigureAwait(false);
+
+            if (!sharedResponse.IsSuccessStatusCode)
+            {
+                throw new Exception($"Unexpected response code: {sharedResponse.StatusCode}");
+            }
+
+            return await sharedResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+        }
+
         var handler = new HttpClientHandler();
         handler.SetCredentials(Credentials ?? CredentialCache.DefaultCredentials);
 

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
@@ -16,6 +16,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Mapsui\Mapsui.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Internal helper for HttpClientSettings, shared with Mapsui as a linked file so it can stay internal. -->
+    <Compile Include="..\Mapsui\Fetcher\SharedHttpClient.cs" Link="Fetcher\SharedHttpClient.cs" />
   </ItemGroup>
 
 </Project>

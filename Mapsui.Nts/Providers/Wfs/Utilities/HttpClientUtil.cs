@@ -12,6 +12,7 @@ using System.Net;
 using System.Net.Http;
 using System.Security;
 using System.Threading.Tasks;
+using Mapsui.Fetcher;
 using Mapsui.Cache;
 using Mapsui.Extensions;
 using Mapsui.Logging;
@@ -96,6 +97,28 @@ public class HttpClientUtil(IUrlPersistentCache? persistentCache = null)
         if (bytes != null)
         {
             return new MemoryStream(bytes);
+        }
+
+        if (SharedHttpClient.Client is { } sharedClient)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(_postData != null ? HttpMethod.Post : HttpMethod.Get, _url);
+                if (_postData != null)
+                    request.Content = new ByteArrayContent(_postData);
+                var headers = _nonPersistentRequestHeaders.Concat(_persistentRequestHeaders)
+                    .Select(h => new KeyValuePair<string, string>(h.Key, h.Value ?? string.Empty));
+                using var sharedResponse = await SharedHttpClient.SendAsync(sharedClient, request, 90_000, headers).ConfigureAwait(false);
+                bytes = await sharedResponse.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+                if (persistentCache != null && _url != null)
+                    persistentCache.Add(_url, _postData, bytes);
+                return new MemoryStream(bytes);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log(LogLevel.Error, "An exception occurred during a HTTP request to " + _url + ": " + ex.Message, ex);
+                throw;
+            }
         }
 
         // Now create a client handler which uses that proxy

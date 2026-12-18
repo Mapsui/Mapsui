@@ -5,6 +5,8 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Threading.Tasks;
+using Mapsui.Fetcher;
 using Mapsui.Extensions;
 using Mapsui.Logging;
 
@@ -68,10 +70,7 @@ public class ArcGISIdentify
             var requestUrl =
                 $"{url}/identify?f=pjson&geometryType=esriGeometryPoint&geometry={pointGeom}&tolerance={tolerance}{layersString}&mapExtent={mapExtend}&imageDisplay={imageDisplay}&returnGeometry={returnGeometry}{(sr != int.MinValue ? $"&sr={sr}" : "")}";
 
-            var handler = new HttpClientHandler();
-            handler.SetCredentials(credentials ?? CredentialCache.DefaultCredentials);
-            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(TimeOut) };
-            using var response = await client.GetAsync(requestUrl).ConfigureAwait(false);
+            using var response = await GetAsync(requestUrl, credentials).ConfigureAwait(false);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -135,5 +134,19 @@ public class ArcGISIdentify
     {
         var handler = IdentifyFailed;
         handler?.Invoke(this, null);
+    }
+
+    private async Task<HttpResponseMessage> GetAsync(string requestUrl, ICredentials? credentials)
+    {
+        if (SharedHttpClient.Client is { } sharedClient)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
+            return await SharedHttpClient.SendAsync(sharedClient, request, TimeOut).ConfigureAwait(false);
+        }
+
+        var handler = new HttpClientHandler();
+        handler.SetCredentials(credentials ?? CredentialCache.DefaultCredentials);
+        using var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(TimeOut) };
+        return await client.GetAsync(requestUrl).ConfigureAwait(false);
     }
 }

@@ -4,6 +4,7 @@
 
 // This file was originally created by Morten Nielsen (www.iter.dk) as part of SharpMap
 
+using Mapsui.Fetcher;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -574,6 +575,14 @@ public class WmsProvider : IProvider, IProjectingProvider, ILayerFeatureInfo
 
     private async Task<byte[]> GetBytesAsync(string url)
     {
+        if (SharedHttpClient.Client is { } sharedClient)
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(GetPreferredMethod().Type?.ToUpperInvariant() ?? "GET"), url);
+            using var sharedResponse = await SharedHttpClient.SendAsync(sharedClient, request, TimeOut, _wmsClient?.HttpHeaders,
+                UserAgent ?? "If you use Mapsui please specify a user-agent specific to your app").ConfigureAwait(false);
+            return await ReadMapResponseAsync(sharedResponse).ConfigureAwait(false);
+        }
+
         var handler = new HttpClientHandler();
         handler.SetCredentials(Credentials);
 
@@ -590,7 +599,11 @@ public class WmsProvider : IProvider, IProjectingProvider, ILayerFeatureInfo
 
         using var req = new HttpRequestMessage(new HttpMethod(GetPreferredMethod().Type?.ToUpperInvariant() ?? "GET"), url);
         using var response = await client.SendAsync(req).ConfigureAwait(false);
+        return await ReadMapResponseAsync(response).ConfigureAwait(false);
+    }
 
+    private async Task<byte[]> ReadMapResponseAsync(HttpResponseMessage response)
+    {
         if (!response.IsSuccessStatusCode)
         {
             throw new Exception($"Unexpected WMS response code: {response.StatusCode}");
