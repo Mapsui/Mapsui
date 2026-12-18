@@ -1,10 +1,16 @@
 ---
 title: Shrink the repository by removing old binary history
-status: proposed
+status: active
 date: 2026-12-18
 ---
 
 # Shrink the repository by removing old binary history
+
+## Progress
+
+- 2026-12-18: `gh-pages` deleted on GitHub. mapsui.com and mapsui.com/v4 still load. A backup is kept on the maintainer's machine as `.temp/gh-pages-2026-12-18.bundle` in the main checkout (9.1 GB, tip `697b9a4b`), and a scheduled reminder on 2027-01-29 asks whether to delete it.
+- Reference-image rules and the failed-only update script: merged in pull request #3465.
+- The `git clone --filter=blob:none` tip is in `docs/general/markdown/building-mapsui.md`.
 
 ## Summary
 
@@ -128,5 +134,4 @@ Savings of a `main` rewrite per candidate (upper bounds, estimated from the stor
 
 ## Questions for the maintainer
 
-- **Delete `gh-pages`?** It is unused since the website moved to workflow deployment, holds 93% of the clone size, and deleting it changes no hash on `main`. The deletion is on GitHub and visible to everyone, so it is yours to approve.
 - **Is roughly 650 MB for a full clone acceptable?** That is the size after `gh-pages` is gone. Only if it is not does a rewrite of `main` come into view, with new hashes for all tags and breakage for forks and published packages.
