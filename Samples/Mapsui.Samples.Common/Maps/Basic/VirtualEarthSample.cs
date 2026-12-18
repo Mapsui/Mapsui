@@ -30,7 +30,10 @@ public class VirtualEarthSample : ISample
     private static TileLayer CreateLayer()
     {
         var apiKey = "Enter your api key here"; // Contact Microsoft about how to use this
-        var tileSource = KnownTileSources.Create(KnownTileSource.BingAerial, apiKey, BingArial.DefaultCache);
+        var tileSource = KnownTileSources.Create(KnownTileSource.BingAerial, apiKey);
+        // KnownTileSources.Create in BruTile 6.0.0 ignores persistentCache for the Bing sources, so set it here.
+        if (BingArial.DefaultCache != null)
+            tileSource.PersistentCache = BingArial.DefaultCache;
         return new TileLayer(tileSource, dataFetchStrategy: new DataFetchStrategy()) // DataFetchStrategy prefetches tiles from higher levels
         {
             Name = "Bing Aerial",

@@ -91,9 +91,13 @@ public sealed class RegressionMapControl : IMapControl
         ScreenHeight = screenHeight;
     }
 
+    // Like the real map controls, dispose the map. Without this every sample's map kept fetching after its
+    // test, and an animated sample such as GpsTrackSample kept requesting tiles during all later tests.
     public void Dispose()
     {
-        // Nothing to dispose
+#pragma warning disable IDISP007 // The control owns its map, as MapControl does.
+        _map.Dispose();
+#pragma warning restore IDISP007
     }
 
     public MapInfo GetMapInfo(ScreenPosition screenPosition, IEnumerable<ILayer> layers)

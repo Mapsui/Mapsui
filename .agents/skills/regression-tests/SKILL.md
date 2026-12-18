@@ -38,6 +38,26 @@ Image paths:
 
 ---
 
+## No network in tests
+
+The tests may not reach outside servers. `Helpers/NetworkGuard.cs` routes every `HttpClient` request through a local proxy that refuses it, and a regression test fails with the list of blocked URLs. Every response a sample needs comes from the test cache in `Tests/Mapsui.Rendering.Skia.Tests/Resources/Cache/` (one sqlite file per source, set by `CacheHelper.InitCaches`).
+
+When a test fails with blocked requests:
+
+1. Check that the sample's tile source or provider actually receives its `DefaultCache`. A cache that is set but not used looks exactly like a missing recording.
+2. Record the missing responses: run the test with the guard lifted, then copy the changed sqlite file from `bin/Debug/net9.0/Resources/Cache/` to `Resources/Cache/`.
+   ```powershell
+   $env:MAPSUI_TEST_NETWORK = "allow"
+   dotnet test Tests/Mapsui.Rendering.Skia.Tests --filter "FullyQualifiedName~MySample"
+   Remove-Item Env:MAPSUI_TEST_NETWORK
+   ```
+3. Run the test again without the variable. It must pass.
+4. If the server cannot answer at all, there is nothing to record: exclude the sample with the reason, or, for a single request that fails at the server too, add it to `_unavailableRequests` in `MapRegressionTests.cs`.
+
+Each sample also has a 30-second time limit, so a hang fails that sample instead of the whole run. `MapLiveTests` lifts the guard on purpose: those tests check the live servers.
+
+---
+
 ## Updating reference images after intentional changes
 
 > **Only run this script when you have made a deliberate functional rendering change** (e.g. fixing a visual bug, changing a style default, adding a new rendering feature).

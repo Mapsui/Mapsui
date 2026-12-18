@@ -22,7 +22,11 @@ public class MbTilesOverlaySample : ISample
     public Task<Map> CreateMapAsync()
     {
         var map = new Map();
-        map.Layers.Add(new TileLayer(KnownTileSources.Create(KnownTileSource.BingAerial, persistentCache: BingArial.DefaultCache))
+        var tileSource = KnownTileSources.Create(KnownTileSource.BingAerial);
+        // KnownTileSources.Create in BruTile 6.0.0 ignores persistentCache for the Bing sources, so set it here.
+        if (BingArial.DefaultCache != null)
+            tileSource.PersistentCache = BingArial.DefaultCache;
+        map.Layers.Add(new TileLayer(tileSource)
         {
             Name = "Bing Aerial"
         });
