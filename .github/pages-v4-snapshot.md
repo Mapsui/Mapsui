@@ -6,7 +6,9 @@ it never rebuilds the `develop/4.1` branch.
 
 The release, source commit, checksum, and expected file count are pinned in
 `pages-v4-snapshot.json`. The source commit is the last verified `gh-pages`
-deployment before the migration to native GitHub Pages artifacts.
+deployment before the migration to native GitHub Pages artifacts. The `gh-pages`
+branch itself was deleted on 2026-12-18 to make clones smaller; the snapshot does
+not depend on it.
 
 The release tag intentionally points to a parentless, empty metadata commit,
 not to a commit in `main`. This prevents the infrastructure tag from being

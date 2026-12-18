@@ -13,6 +13,14 @@ You do not need all of them. Build the part you work on, and let CI build the re
 
     .NET SDKs, workloads, the Android SDK, Java and Xcode are installed for the whole machine. Installing or updating something for one platform can change or break the build of another platform, and of your other projects. Before you install or update, check what is already installed with `dotnet --info` and `dotnet workload list`.
 
+## Cloning
+
+A full clone downloads the whole history, including every past version of the rendering reference images, and is about 650 MB. For a smaller and faster clone, leave out the contents of old file versions; Git downloads them only when a command needs them:
+
+```powershell
+git clone --filter=blob:none https://github.com/Mapsui/Mapsui.git
+```
+
 ## Start small
 
 Most work needs only the core libraries and the tests. They need the .NET SDK and no workloads.
