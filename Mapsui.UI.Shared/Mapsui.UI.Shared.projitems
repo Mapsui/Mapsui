@@ -11,5 +11,8 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)MapControl.cs" />
     <Compile Include="..\Mapsui.UI.Shared\RenderController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)InvalidateLoop.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AsyncInvalidateLoop.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ThreadInvalidateLoop.cs" />
   </ItemGroup>
 </Project>
