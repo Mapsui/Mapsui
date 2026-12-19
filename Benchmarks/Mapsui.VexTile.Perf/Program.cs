@@ -55,8 +55,7 @@ internal class Program
         Console.WriteLine($"Tile Size: {TileSize}x{TileSize}, Iterations: {MeasuredIterations}");
         Console.WriteLine();
 
-        // Initialize SQLite and deploy the mbtiles file
-        SQLitePCL.Batteries.Init();
+        // Deploy the mbtiles file
         MbTilesDeployer.CopyEmbeddedResourceToFile("zurich.mbtiles");
 
         var mbtilesPath = Path.Combine(MbTilesDeployer.MbTilesLocation, "zurich.mbtiles");
