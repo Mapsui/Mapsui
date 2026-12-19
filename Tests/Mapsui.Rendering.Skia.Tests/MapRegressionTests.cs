@@ -60,8 +60,6 @@ public class MapRegressionTests
         new WmsBasilicataSample(), // Times out,
         new RasterizingTileLayerWithThousandsOfPolygonsSample(), // Crashes on the build server. Perhaps a memory limitation.
         new WfsGeometryFilterSample(), // Crashes on the build server.
-        new Wfs2_0Sample(), // Its server (vogis.cnv.at) is down and GetFeature is not recorded.
-        new WfsPointsSample(), // Its server (vogis.cnv.at) is down and GetFeature is not recorded.
         new RasterizingTileLayerWithDynamicPointsSample(), // Changes because it is dynamic.
         new ArcGISImageServiceSample(), // Changes, and its responses are not recorded yet.
         new VecTilesSample(), // VecTiles.NET does its own HTTP, which the tests cannot record or replay.

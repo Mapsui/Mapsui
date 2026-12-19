@@ -153,6 +153,8 @@ Not breaking. No library change.
 
 The two `vogis.cnv.at` samples stay excluded from the tests until the server is back; then record fresh responses and fresh reference images (the current ones are blank). See *Decisions*.
 
+Done on 19 December 2026: the server answered again, so both samples are listed in the sample apps again, recorded, and back in the regression tests with reference images that show the points.
+
 #### Stage 1 progress (18 Dec 2026)
 
 Done, in one pull request together with this plan and the version 6 plan:
