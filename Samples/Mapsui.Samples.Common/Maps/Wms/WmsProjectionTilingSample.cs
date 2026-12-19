@@ -1,5 +1,4 @@
-﻿using System.IO;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Mapsui.Extensions.Cache;
 using Mapsui.Extensions.Projections;
 using Mapsui.Layers;
@@ -68,8 +67,9 @@ public class WmsProjectionTilingSample : ISample
 
     private static async Task<WmsProvider> CreateWmsProviderAsync()
     {
-        var wmsCachePath = Path.Combine(CacheDeployer.CacheLocation, "WmsSample");
-        var persistentCache = new SqlitePersistentCache(wmsCachePath);
+        // Pass the folder rather than a combined path as the name: in WebAssembly CacheLocation is relative,
+        // and SqlitePersistentCache would put a relative name under the temp folder instead of next to the copy.
+        var persistentCache = new SqlitePersistentCache("WmsSample", folder: CacheDeployer.CacheLocation);
         const string wmsUrl = "https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php?service=WMS&request=getcapabilities";
         var provider = await WmsProvider.CreateAsync(wmsUrl, persistentCache: persistentCache);
         provider.ContinueOnError = true;
