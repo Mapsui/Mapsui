@@ -1,8 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <!-- Shows the source of one sample: codesample.html?name=<SampleTypeName>. The build copies each sample's
+         .cs file to codesamples/<SampleTypeName>.txt (see Mapsui.Samples.Blazor.csproj), so the code shown is
+         always the code that was built. -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
     <style>
         body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -12,49 +14,50 @@
         .copy-button:hover { background: #e9ecef; border-color: #adb5bd; color: #212529; }
         .copy-button.copied { background: #d4edda; border-color: #c3e6cb; color: #155724; }
         .copy-button:active { transform: translateY(1px); }
+        .message { padding: 12px; color: #495057; }
     </style>
 </head>
 <body>
 <div class="code-container">
     <button class="copy-button" onclick="copyCode(this)" title="Copy code to clipboard">Copy</button>
-    <pre><code class="csharp">using Mapsui.UI;
-
-namespace Mapsui.Samples.Common;
-
-public interface IMapControlSample : ISampleBase
-{
-    void Setup(IMapControl mapControl);
-}
-</code></pre>
+    <pre><code class="language-csharp" id="code"></code></pre>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/csharp.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        hljs.highlightAll();
-        if (window.parent && window.parent !== window) {
-            window.parent.postMessage('highlightjs-highlight', '*');
+    function showMessage(text) {
+        document.querySelector('.code-container').outerHTML = '<div class="message"></div>';
+        document.querySelector('.message').textContent = text;
+    }
+
+    async function loadCode() {
+        const name = new URLSearchParams(window.location.search).get('name');
+        // Only a type name, so the page cannot be pointed at another file.
+        if (!name || !/^[A-Za-z0-9_]+$/.test(name)) {
+            showMessage('No sample name given.');
+            return;
         }
-    });
+        const response = await fetch('codesamples/' + name + '.txt');
+        if (!response.ok) {
+            showMessage('No source code found for ' + name + '.');
+            return;
+        }
+        const codeElement = document.getElementById('code');
+        // textContent, not innerHTML: the code is shown as text, so generics such as List<string> stay intact.
+        codeElement.textContent = await response.text();
+        hljs.highlightElement(codeElement);
+    }
+
     function copyCode(button) {
-        try {
-            const codeElement = button.parentElement.querySelector('code');
-            const codeText = codeElement.textContent || codeElement.innerText;
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(codeText).then(() => {
-                    showCopySuccess(button);
-                }).catch(() => {
-                    fallbackCopy(codeText, button);
-                });
-            } else {
-                fallbackCopy(codeText, button);
-            }
-        } catch (error) {
-            console.error('Copy failed:', error);
-            showCopyError(button);
+        const codeText = document.getElementById('code').textContent;
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(codeText).then(() => showCopyResult(button, 'Copied!'), () => fallbackCopy(codeText, button));
+        } else {
+            fallbackCopy(codeText, button);
         }
     }
+
     function fallbackCopy(text, button) {
         try {
             const textArea = document.createElement('textarea');
@@ -65,27 +68,23 @@ public interface IMapControlSample : ISampleBase
             textArea.select();
             document.execCommand('copy');
             document.body.removeChild(textArea);
-            showCopySuccess(button);
+            showCopyResult(button, 'Copied!');
         } catch (error) {
-            showCopyError(button);
+            showCopyResult(button, 'Failed');
         }
     }
-    function showCopySuccess(button) {
+
+    function showCopyResult(button, text) {
         const originalText = button.textContent;
-        button.textContent = 'Copied!';
-        button.classList.add('copied');
+        button.textContent = text;
+        button.classList.toggle('copied', text === 'Copied!');
         setTimeout(() => {
             button.textContent = originalText;
             button.classList.remove('copied');
         }, 2000);
     }
-    function showCopyError(button) {
-        const originalText = button.textContent;
-        button.textContent = 'Failed';
-        setTimeout(() => {
-            button.textContent = originalText;
-        }, 2000);
-    }
+
+    document.addEventListener('DOMContentLoaded', loadCode);
 </script>
 </body>
 </html>
