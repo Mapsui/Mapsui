@@ -226,12 +226,8 @@
     <PackageReference Include="VexTile.TileSource.Mvt" />
   </ItemGroup>
 
-  <!--
-    VecTiles.NET supports net9.0 too, but its samples are only in the net10.0 build. They were kept out of net9.0
-    because the Blazor sample (net9.0) was on sqlite-net-pcl 1.9. It now uses 1.11, but the VecTiles samples have
-    not been tried in the Blazor sample yet.
-  -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+  <!-- VecTiles.NET has no net8.0 build, so its sample is in the net9.0 and later builds only. -->
+  <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
     <PackageReference Include="VecTiles.Mapsui" />
   </ItemGroup>
 
