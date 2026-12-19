@@ -76,14 +76,22 @@ public class SqlitePersistentCache : IPersistentCache<byte[]>, IUrlPersistentCac
 
             if (!TableExists(connection, nameof(UrlCache)))
             {
+                // The key is the URL together with the post data, so that POST requests to the
+                // same URL with different bodies get their own entries. It is a unique index on
+                // an expression instead of a primary key because SQLite treats NULLs as distinct
+                // in a key, which would let GET requests (no post data) pile up duplicates.
+                // Files created before this change keep their primary key on Url alone: they
+                // stay readable and writable, but keep one entry per URL.
                 var command = connection.CreateCommand(@"CREATE TABLE UrlCache (
                 Url TEXT NOT NULL,
                 PostData BLOB NULL,
                 Created DateTime NOT NULL,
                 Compression VARCHAR(2) NOT NULL,
-                Data BLOB,
-                PRIMARY KEY (Url)
+                Data BLOB
                 );");
+                command.ExecuteNonQuery();
+                command = connection.CreateCommand(
+                    "CREATE UNIQUE INDEX UrlCache_Url_PostData ON UrlCache (Url, IFNULL(PostData, X''));");
                 command.ExecuteNonQuery();
             }
 
@@ -211,6 +219,8 @@ public class SqlitePersistentCache : IPersistentCache<byte[]>, IUrlPersistentCac
     {
         using var connection = CreateConnection();
         var tile = connection.Table<UrlCache>().FirstOrDefault(f => f.Url == url && f.PostData == postData);
+        if (tile == null)
+            return null;
         if (_cacheExpireTime != TimeSpan.Zero)
         {
             if (tile.Created.Add(_cacheExpireTime) < DateTime.Now)
@@ -221,7 +231,7 @@ public class SqlitePersistentCache : IPersistentCache<byte[]>, IUrlPersistentCac
             }
         }
 
-        return Decompress(tile?.Data, tile?.Compression);
+        return Decompress(tile.Data, tile.Compression);
     }
 
     [return: NotNullIfNotNull(nameof(bytes))]
