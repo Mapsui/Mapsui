@@ -60,3 +60,7 @@ Keep reference-image updates rare, because every version of a binary file stays 
 - Make samples deterministic before giving them a reference image: no live data (use the test cache), no clocks or randomness without a fixed seed, and embedded fonts where text matters.
 
 The tests cannot reach outside servers. Every HTTP request goes through the app client of [`HttpClientSettings.HttpClient`](http-client.md), which the test project fills with a record/replay handler. It answers from plain-file recordings in `Tests\Mapsui.Rendering.Skia.Tests\Resources\HttpRecordings`: one index per sample, and response files named by the hash of their content. A request without a recording fails the test and names the URL. To record a sample again, set the environment variable `MAPSUI_TEST_NETWORK` to `record` and run its test; the index and response files are written straight to the source folder. `live` sends every request to the real server without recording.
+
+## A logged error fails the test
+
+Mapsui logs a failed fetch and carries on, so a sample that could not get its data still renders, only with less on the map. The test therefore also fails when the sample logs anything at `LogLevel.Error`, and prints the messages. Fix the cause. An error that a sample logs on purpose goes in `_expectedErrors` in `MapRegressionTests.cs`, with the reason.

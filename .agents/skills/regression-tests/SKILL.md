@@ -58,6 +58,8 @@ When a test fails with missing recordings:
 3. Run the test again without the variable. It must pass. Commit the changed index and the new response files.
 4. If the server cannot answer at all, there is nothing to record: exclude the sample with the reason, or, for a single request that fails at the server too, add it to `_unavailableRequests` in `MapRegressionTests.cs`.
 
+A sample that logs anything at `LogLevel.Error` while it is rendered also fails, with the messages: Mapsui logs a failed fetch and carries on, so without this check a map with missing data could pass. Fix the cause; do not update the reference image. Only an error that a sample logs on purpose goes in `_expectedErrors` in `MapRegressionTests.cs`, with the reason.
+
 Each sample also has a 30-second time limit, so a hang fails that sample instead of the whole run. `MapLiveTests` lifts the recorder and the guard on purpose: those tests check the live servers.
 
 ---
