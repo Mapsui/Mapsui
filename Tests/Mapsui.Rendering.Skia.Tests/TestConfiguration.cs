@@ -9,7 +9,8 @@
 // To switch to the experimental renderer locally:
 //   Create config.local.json at the repository root with { "experimentalRenderer": true }
 //
-// It also installs the NetworkGuard, so no test in this assembly reaches an outside server.
+// It also installs the HttpRecorder, which serves HTTP requests from recordings, and the NetworkGuard,
+// which refuses any request that bypasses it, so no test in this assembly reaches an outside server.
 
 using Mapsui.Experimental.Rendering.Skia;
 using Mapsui.Rendering.Skia.Tests;
@@ -30,6 +31,7 @@ public class TestConfiguration
         if (IsExperimentalRenderer)
             RegressionMapControl.CreateRenderer = () => new MapRenderer();
 
+        HttpRecorder.Install();
         NetworkGuard.Install();
     }
 
@@ -37,6 +39,7 @@ public class TestConfiguration
     public void TearDown()
     {
         NetworkGuard.Uninstall();
+        HttpRecorder.Uninstall();
     }
 
     private static bool ReadIsExperimental()

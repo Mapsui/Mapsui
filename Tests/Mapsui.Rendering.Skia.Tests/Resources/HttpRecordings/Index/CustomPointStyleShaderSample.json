@@ -1,0 +1,128 @@
+[
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/0/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "42087050975e93bd82dba965086f840a.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/1/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "987940bd2b8da4b148398de6c05c55a7.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/1/0/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "b35a94a7bef093515a3e40d4ca487af2.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/1/1/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "0abad492a7c01daca9afe8a5a4c10432.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/1/1/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "9eb82b50d386c71106776f717045a03b.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "32adce241859935ed3ba1d9c7947d207.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/0/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "0ebd515d97cda4725a5c973ec3f150e2.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/0/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "17e0fdef4ed8e6b4a2fd362f4cacc2ea.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/0/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "3e516e6efe68404c6b24cb86c64655ae.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/1/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "9d835eb189edd0bc72f5ee2f2f74c609.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/1/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "ac63b3867462aaa88e6a345462f90543.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/1/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "0fd8b63913f359734f2272acf9fbbeba.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/1/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "2f8c637c61f65d22c9b97f3805838a05.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/2/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "47fe436fbd591e77fc30f09d8da2b575.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/2/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d7b93764b0ab648e45aa2030ca7ad21b.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/2/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "c4fc295b903c9be2bc75e2126334db00.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/2/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "f67addaeb8829d8efb6f95fb372a1852.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/3/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "9119de55bc636ce103a1bb528f8d9ae1.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/3/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "7b2e498ebec22b2adab4774636796e2d.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/3/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "a551d425c98c7d867589031aec60849e.png"
+  },
+  {
+    "Key": "GET https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/2/3/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "556a8022274bfe55977cfc330bc9db19.png"
+  }
+]

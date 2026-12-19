@@ -1,0 +1,14 @@
+[
+  {
+    "Key": "GET https://sgi2.isprambiente.it/arcgis/services/raster/igm25k_lazio_wgs/ImageServer/WMSServer?REQUEST=GetMap\u0026BBOX=41.11984562298986,11.44974,42.592529607918955,14.086235\u0026SERVICE=WMS\u0026WIDTH=800\u0026Height=447\u0026Layers=igm25k_lazio_wgs\u0026FORMAT=image/png\u0026CRS=EPSG:4326\u0026VERSION=1.3.0\u0026TRANSPARENT=true\u0026Styles=",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "321ae9515d60fe1bed16344fdbb57e8f.png"
+  },
+  {
+    "Key": "GET https://sgi2.isprambiente.it/arcgis/services/raster/igm25k_lazio_wgs/ImageServer/WMSServer?service=wms\u0026request=getCapabilities\u0026version=1.3.0",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "8fab53d962b8744692f2b0fd217fcf82.xml"
+  }
+]

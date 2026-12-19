@@ -1,0 +1,14 @@
+[
+  {
+    "Key": "GET https://service.pdok.nl/rvo/windkaart/wms/v1_0?REQUEST=GetMap\u0026BBOX=-45000,313000,355000,613000\u0026SERVICE=WMS\u0026WIDTH=800\u0026Height=600\u0026Layers=windsnelheden100m\u0026FORMAT=image/png\u0026CRS=EPSG:28992\u0026VERSION=1.3.0\u0026TRANSPARENT=true\u0026Styles=",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "8619864527037954058f5540f86b772d.png"
+  },
+  {
+    "Key": "GET https://service.pdok.nl/rvo/windkaart/wms/v1_0?request=getcapabilities\u0026service=wms",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "aff076627da183140280eaa0d336e9c0.xml"
+  }
+]

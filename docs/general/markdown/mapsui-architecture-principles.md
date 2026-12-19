@@ -1,6 +1,6 @@
 ---
 title: Mapsui Architecture Principles
-description: Mapsui-specific architectural decisions: lon/lat ordering, separating rendering from drawing, coordinate system flexibility, the RenderService pattern for disposable Skia resources, and the threading rule for layer state.
+description: Mapsui-specific architectural decisions: lon/lat ordering, separating rendering from drawing, coordinate system flexibility, the RenderService pattern for disposable Skia resources, the threading rule for layer state, and no network in tests.
 ---
 
 # Mapsui Architecture Principles
@@ -50,3 +50,7 @@ The rule is **one owner, messages in**:
 **Requesting a frame must not use the thread pool.** Panning, zooming and drawing what is available go before preparing new data. The thread pool is for preparing data, and an app can fill it completely. So the invalidate loop runs on a thread of its own, and `InvalidateCanvas` in each MapControl posts directly to the UI thread, not through `Task.Run`. The browser has only one thread, so there the loop is asynchronous. The thread must not reference the `RenderController` or the `MapControl`, because it would keep a control alive that the app never disposes. One place does not follow this rule yet: on Android, the MAUI control uses the thread pool to restart the GPU view after page navigation.
 
 What this rule does not cover yet: the fetch pipeline (`DataChanged`, feature caches), `Map.Layers` changes and widgets. They have their own, older synchronisation. `Mapsui.UI.MapView` is legacy and is deliberately left out. On Android's GL surface, touch handling is on the UI thread while the pipeline is on the GL thread, so a tap can hit-test a feature while the pipeline moves it; that is a one-tap inaccuracy, not a crash.
+
+## No network in tests
+
+Tests do not reach outside servers. A test that depends on a live server passes or fails with that server, and a miss that silently goes to the network hides that the test data is stale. All of Mapsui's HTTP goes through one client that the app can supply (see [Supplying the HttpClient](http-client.md)); the tests supply one that replays recorded responses and fails on any request that is not recorded. See decision record `docs/decisions/0004-one-http-seam-and-recorded-tests.md`.

@@ -1,5 +1,4 @@
-﻿using BruTile.Cache;
-using Mapsui.Layers;
+﻿using Mapsui.Layers;
 using Mapsui.Tiling.Layers;
 using System.Threading.Tasks;
 
@@ -9,7 +8,6 @@ public class TmsSample : ISample
 {
     public string Name => "TmsOpenBasisKaart";
     public string Category => "DataFormats";
-    public static IPersistentCache<byte[]>? DefaultCache { get; set; }
 
     public async Task<Map> CreateMapAsync()
     {
@@ -21,7 +19,7 @@ public class TmsSample : ISample
     public static async Task<ILayer> CreateLayerAsync()
     {
         var url = "https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd";
-        var tileSource = await TmsTileSourceBuilder.BuildAsync(url, true, DefaultCache);
+        var tileSource = await TmsTileSourceBuilder.BuildAsync(url, true);
 
         var tileLayer = new TileLayer(tileSource)
         {

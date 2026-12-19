@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities xmlns="http://www.opengis.net/wms" xmlns:sld="http://www.opengis.net/sld" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0" xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0" version="1.3.0" xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd http://inspire.ec.europa.eu/schemas/inspire_vs/1.0 http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd">
+	<Service>
+		<Name>WMS</Name>
+		<Title>Windsnelheden 100m Hoogte WMS</Title>
+		<Abstract>Potentiekaart voor productie van duurzame elektriciteit. Deze bevat de kaart met gemiddelde windsnelheden op 100m hoogte.</Abstract>
+		<KeywordList>
+			<Keyword>energiebronnen</Keyword>
+			<Keyword>wind</Keyword>
+			<Keyword>klimaat</Keyword>
+			<Keyword>energie</Keyword>
+			<Keyword>windenergie</Keyword>
+			<Keyword>infoMapAccessService</Keyword>
+		</KeywordList>
+		<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://service.pdok.nl/"/>
+		<ContactInformation>
+			<ContactPersonPrimary>
+				<ContactPerson>KlantContactCenter PDOK</ContactPerson>
+				<ContactOrganization>PDOK</ContactOrganization>
+			</ContactPersonPrimary>
+			<ContactPosition>pointOfContact</ContactPosition>
+			<ContactAddress>
+				<AddressType>Work</AddressType>
+				<Address/>
+				<City>Apeldoorn</City>
+				<StateOrProvince/>
+				<PostCode/>
+				<Country>Netherlands</Country>
+			</ContactAddress>
+			<ContactVoiceTelephone/>
+			<ContactFacsimileTelephone/>
+			<ContactElectronicMailAddress>BeheerPDOK@kadaster.nl</ContactElectronicMailAddress>
+		</ContactInformation>
+		<Fees>NONE</Fees>
+		<AccessConstraints>http://creativecommons.org/publicdomain/zero/1.0/deed.nl</AccessConstraints>
+		<MaxWidth>4000</MaxWidth>
+		<MaxHeight>4000</MaxHeight>
+	</Service>
+	<Capability>
+		<Request>
+			<GetCapabilities>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://service.pdok.nl/rvo/windkaart/wms/v1_0?"/>
+						</Get>
+					</HTTP>
+				</DCPType>
+			</GetCapabilities>
+			<GetMap>
+				<Format>image/png</Format>
+				<Format>image/jpeg</Format>
+				<Format>image/png; mode=8bit</Format>
+				<Format>image/vnd.jpeg-png</Format>
+				<Format>image/vnd.jpeg-png8</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://service.pdok.nl/rvo/windkaart/wms/v1_0?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://service.pdok.nl/rvo/windkaart/wms/v1_0"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetMap>
+			<GetFeatureInfo>
+				<Format>application/json</Format>
+				<Format>application/json; subtype=geojson</Format>
+				<Format>application/vnd.ogc.gml</Format>
+				<Format>text/html</Format>
+				<Format>text/plain</Format>
+				<Format>text/xml</Format>
+				<Format>text/xml; subtype=gml/3.1.1</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://service.pdok.nl/rvo/windkaart/wms/v1_0?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://service.pdok.nl/rvo/windkaart/wms/v1_0"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetFeatureInfo>
+		</Request>
+		<Exception>
+			<Format>XML</Format>
+			<Format>INIMAGE</Format>
+			<Format>BLANK</Format>
+		</Exception>
+		<inspire_vs:ExtendedCapabilities>
+			<inspire_common:MetadataUrl>
+				<inspire_common:URL>https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=d981070b-888c-42d5-85ff-1e383f3d7fce</inspire_common:URL>
+				<inspire_common:MediaType>application/vnd.ogc.csw.GetRecordByIdResponse_xml</inspire_common:MediaType>
+			</inspire_common:MetadataUrl>
+			<inspire_common:SupportedLanguages>
+				<inspire_common:DefaultLanguage>
+					<inspire_common:Language>dut</inspire_common:Language>
+				</inspire_common:DefaultLanguage>
+			</inspire_common:SupportedLanguages>
+			<inspire_common:ResponseLanguage>
+				<inspire_common:Language>dut</inspire_common:Language>
+			</inspire_common:ResponseLanguage>
+		</inspire_vs:ExtendedCapabilities>
+		<Layer queryable="1">
+			<Title>Windsnelheden 100m Hoogte WMS</Title>
+			<Abstract>Potentiekaart voor productie van duurzame elektriciteit. Deze bevat de kaart met gemiddelde windsnelheden op 100m hoogte.</Abstract>
+			<KeywordList>
+				<Keyword>energiebronnen</Keyword>
+				<Keyword>wind</Keyword>
+				<Keyword>klimaat</Keyword>
+				<Keyword>energie</Keyword>
+				<Keyword>windenergie</Keyword>
+				<Keyword>infoMapAccessService</Keyword>
+			</KeywordList>
+			<CRS>EPSG:28992</CRS>
+			<CRS>EPSG:25831</CRS>
+			<CRS>EPSG:25832</CRS>
+			<CRS>EPSG:3034</CRS>
+			<CRS>EPSG:3035</CRS>
+			<CRS>EPSG:3857</CRS>
+			<CRS>EPSG:4258</CRS>
+			<CRS>EPSG:4326</CRS>
+			<CRS>CRS:84</CRS>
+			<EX_GeographicBoundingBox>
+				<westBoundLongitude>2.52713</westBoundLongitude>
+				<eastBoundLongitude>7.37403</eastBoundLongitude>
+				<southBoundLatitude>50.2129</southBoundLatitude>
+				<northBoundLatitude>55.7212</northBoundLatitude>
+			</EX_GeographicBoundingBox>
+			<BoundingBox CRS="EPSG:28992" minx="-25000" miny="250000" maxx="280000" maxy="860000"/>
+			<BoundingBox CRS="EPSG:25831" minx="-470271" miny="5.56231e+06" maxx="795163" maxy="6.18197e+06"/>
+			<BoundingBox CRS="EPSG:25832" minx="62461.6" miny="5.56555e+06" maxx="397827" maxy="6.19042e+06"/>
+			<BoundingBox CRS="EPSG:3034" minx="2.61336e+06" miny="3.509e+06" maxx="3.22007e+06" maxy="3.84003e+06"/>
+			<BoundingBox CRS="EPSG:3035" minx="3.01676e+06" miny="3.81264e+06" maxx="3.64485e+06" maxy="4.15586e+06"/>
+			<BoundingBox CRS="EPSG:3857" minx="281318" miny="6.48322e+06" maxx="820873" maxy="7.50311e+06"/>
+			<BoundingBox CRS="EPSG:4258" minx="50.2129" miny="2.52713" maxx="55.7212" maxy="7.37403"/>
+			<BoundingBox CRS="EPSG:4326" minx="50.2129" miny="2.52713" maxx="55.7212" maxy="7.37403"/>
+			<BoundingBox CRS="CRS:84" minx="2.52713" miny="50.2129" maxx="7.37403" maxy="55.7212"/>
+			<Layer queryable="1">
+				<Name>windsnelheden100m</Name>
+				<Title>Windsnelheden 100m hoogte</Title>
+				<Abstract>Potentiekaart voor productie van duurzame elektriciteit. Deze bevat de kaart met gemiddelde windsnelheden op 100m hoogte.</Abstract>
+				<KeywordList>
+					<Keyword>energiebronnen</Keyword>
+					<Keyword>wind</Keyword>
+					<Keyword>klimaat</Keyword>
+					<Keyword>energie</Keyword>
+					<Keyword>windenergie</Keyword>
+				</KeywordList>
+				<CRS>EPSG:28992</CRS>
+				<CRS>EPSG:25831</CRS>
+				<CRS>EPSG:25832</CRS>
+				<CRS>EPSG:3034</CRS>
+				<CRS>EPSG:3035</CRS>
+				<CRS>EPSG:3857</CRS>
+				<CRS>EPSG:4258</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>CRS:84</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>2.52713</westBoundLongitude>
+					<eastBoundLongitude>7.37403</eastBoundLongitude>
+					<southBoundLatitude>50.2129</southBoundLatitude>
+					<northBoundLatitude>55.7212</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:28992" minx="-25000" miny="250000" maxx="280000" maxy="860000"/>
+				<BoundingBox CRS="EPSG:25831" minx="-470271" miny="5.56231e+06" maxx="795163" maxy="6.18197e+06"/>
+				<BoundingBox CRS="EPSG:25832" minx="62461.6" miny="5.56555e+06" maxx="397827" maxy="6.19042e+06"/>
+				<BoundingBox CRS="EPSG:3034" minx="2.61336e+06" miny="3.509e+06" maxx="3.22007e+06" maxy="3.84003e+06"/>
+				<BoundingBox CRS="EPSG:3035" minx="3.01676e+06" miny="3.81264e+06" maxx="3.64485e+06" maxy="4.15586e+06"/>
+				<BoundingBox CRS="EPSG:3857" minx="281318" miny="6.48322e+06" maxx="820873" maxy="7.50311e+06"/>
+				<BoundingBox CRS="EPSG:4258" minx="50.2129" miny="2.52713" maxx="55.7212" maxy="7.37403"/>
+				<BoundingBox CRS="EPSG:4326" minx="50.2129" miny="2.52713" maxx="55.7212" maxy="7.37403"/>
+				<BoundingBox CRS="CRS:84" minx="2.52713" miny="50.2129" maxx="7.37403" maxy="55.7212"/>
+				<AuthorityURL name="RvO">
+					<OnlineResource xlink:href="https://www.rijksoverheid.nl/ministeries/ministerie-van-economische-zaken-en-klimaat"/>
+				</AuthorityURL>
+				<Identifier authority="RvO">9e0f6402-ea28-4479-8fa5-3e438769c67d</Identifier>
+				<MetadataURL type="TC211">
+					<Format>text/plain</Format>
+					<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://www.nationaalgeoregister.nl/geonetwork/srv/dut/csw?service=CSW&amp;version=2.0.2&amp;request=GetRecordById&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;id=d845cef6-0e23-4212-a951-b69763e39ef0"/>
+				</MetadataURL>
+				<Style>
+					<Name>windkaart</Name>
+					<Title>Windkaart</Title>
+					<LegendURL width="78" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://service.pdok.nl/rvo/windkaart/wms/v1_0/legend/windsnelheden100m/windkaart.png"/>
+					</LegendURL>
+				</Style>
+			</Layer>
+		</Layer>
+	</Capability>
+</WMS_Capabilities>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0"
+xmlns="http://www.opengis.net/wms"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd">
+  <Service>
+    <Name>WMS</Name>
+    <Title>SGI_ISPRA_Topografia_1:25k</Title>
+    <Abstract>Carta Topografica d'Italia alla scala 1:1.25.000 edita da IGM.</Abstract>
+    <KeywordList><Keyword>Topografia, Italia, Paesaggio</Keyword></KeywordList>
+    <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://sgi2.isprambiente.it/arcgis/services/raster/igm25k_lazio_wgs/ImageServer/WMSServer"/>
+    <ContactInformation>
+      <ContactPersonPrimary>
+        <ContactPerson>Settore coordinamento base dati</ContactPerson>
+        <ContactOrganization>SUOMAP</ContactOrganization>
+      </ContactPersonPrimary>
+      <ContactPosition>Settore coordinamento base dati</ContactPosition>
+      <ContactAddress>
+        <AddressType>physical and electronic</AddressType>
+        <Address>Via V. Brancati 48</Address>
+        <City>Roma</City>
+        <StateOrProvince>rm</StateOrProvince>
+        <PostCode>00144</PostCode>
+        <Country>Italy</Country>
+      </ContactAddress>
+      <ContactVoiceTelephone>+390650074219</ContactVoiceTelephone>
+      <ContactFacsimileTelephone>+390650074436</ContactFacsimileTelephone>
+      <ContactElectronicMailAddress>portalesgi@isprambiente.it</ContactElectronicMailAddress>
+    </ContactInformation>
+    <Fees>free</Fees>
+    <AccessConstraints>I dati pubblicati dal Servizio Geologico d'Italia sono liberi nella consultazione e visualizzazione. L'uso delle informazioni  nel rispetto della proprieta' intelletuale e della corretta scala di applicazione del dato. ISPRA non garantisce sulla qualita',la completezza e l'accuratezza  dei dati non prodotti direttamente dalla stessa. L'uso dei dati per altri fini che non siano la semplice visualizzazione e' soggetto alla legge e deve esserne richiesto l'uso al Servizio Geologico d'Italia.
+</AccessConstraints>
+  </Service>
+  <Capability>
+    <Request>
+      <GetCapabilities>
+        <Format>text/xml</Format>
+        <DCPType>
+          <HTTP><Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://sgi2.isprambiente.it/arcgis/services/raster/igm25k_lazio_wgs/ImageServer/WMSServer"/></Get></HTTP>
+        </DCPType>
+      </GetCapabilities>
+      <GetMap>
+        <Format>image/tiff</Format>
+        <Format>image/png</Format>
+        <Format>image/png24</Format>
+        <Format>image/png32</Format>
+        <Format>image/bmp</Format>
+        <Format>image/jpeg</Format>
+        <Format>image/svg</Format>
+        <Format>image/bil</Format>
+        <DCPType>
+          <HTTP><Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://sgi2.isprambiente.it/arcgis/services/raster/igm25k_lazio_wgs/ImageServer/WMSServer"/></Get></HTTP>
+        </DCPType>
+      </GetMap>
+      <GetStyles>
+        <Format>application/vnd.ogc.sld+xml</Format>
+        <DCPType>
+          <HTTP><Get><OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://sgi2.isprambiente.it/arcgis/services/raster/igm25k_lazio_wgs/ImageServer/WMSServer"/></Get></HTTP>
+        </DCPType>
+      </GetStyles>
+    </Request>
+    <Exception>
+      <Format>XML</Format>
+      <Format>INIMAGE</Format>
+      <Format>BLANK</Format>
+    </Exception>
+   <Layer>
+    <Name>igm25k_lazio_wgs</Name>
+    <Title>igm25k_lazio_wgs</Title>
+    <Abstract>Carta topografia regione lazio scala 1:25.000</Abstract>
+<CRS>CRS:84</CRS>
+<CRS>EPSG:4326</CRS>
+<CRS>EPSG:0</CRS>
+<EX_GeographicBoundingBox><westBoundLongitude>11.449740</westBoundLongitude><eastBoundLongitude>14.086235</eastBoundLongitude><southBoundLatitude>40.781553</southBoundLatitude><northBoundLatitude>42.921401</northBoundLatitude></EX_GeographicBoundingBox>
+<BoundingBox CRS="CRS:84" minx="11.449740" miny="40.781553" maxx="14.086235" maxy="42.921401"/>
+<BoundingBox CRS="EPSG:4326" minx="40.781553" miny="11.449740" maxx="42.921401" maxy="14.086235"/>
+<BoundingBox CRS="EPSG:0" minx="1274579.243600" miny="4980173.959677" maxx="1568072.470485" maxy="5300015.880100"/>
+   </Layer>
+  </Capability>
+</WMS_Capabilities>

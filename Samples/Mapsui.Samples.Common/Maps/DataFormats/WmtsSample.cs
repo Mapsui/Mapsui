@@ -1,8 +1,7 @@
-﻿using BruTile.Cache;
-using BruTile.Wmts;
-using Mapsui.Cache;
+﻿using BruTile.Wmts;
 using Mapsui.Extensions;
 using Mapsui.Layers;
+using Mapsui.Samples.Common.Utilities;
 using Mapsui.Styles;
 using Mapsui.Tiling.Layers;
 using System.IO;
@@ -15,7 +14,6 @@ public class WmtsSample : ISample
 {
     public string Name => "WMTS";
     public string Category => "DataFormats";
-    public static IPersistentCache<byte[]>? DefaultCache { get; set; }
 
     public async Task<Map> CreateMapAsync()
     {
@@ -33,15 +31,10 @@ public class WmtsSample : ISample
     {
         var url = "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0?request=GetCapabilities&service=wmts";
 
-        var bytes = await (DefaultCache as IUrlPersistentCache).GetCachedBytesAsync(url);
+        var bytes = await SampleHttpClient.GetBytesAsync(url);
         using var stream = new MemoryStream(bytes);
         var tileSources = WmtsCapabilitiesParser.Parse(stream);
         var nature2000TileSource = tileSources.FirstOrDefault(t => t.Name == "top1000raster") ?? tileSources.First();
-        if (DefaultCache != null)
-        {
-            nature2000TileSource.PersistentCache = DefaultCache;
-        }
-
         return new TileLayer(nature2000TileSource) { Name = nature2000TileSource.Name };
     }
 

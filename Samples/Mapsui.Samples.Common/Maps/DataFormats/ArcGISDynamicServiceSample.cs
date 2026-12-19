@@ -1,6 +1,5 @@
 ﻿using Mapsui.ArcGIS;
 using Mapsui.ArcGIS.DynamicProvider;
-using Mapsui.Cache;
 using Mapsui.Layers;
 using Mapsui.Logging;
 using Mapsui.Styles;
@@ -16,7 +15,6 @@ public class ArcGISDynamicServiceSample : ISample
     public string Name => "ArcGisDynamic";
     public string Category => "DataFormats";
 
-    public static IUrlPersistentCache? DefaultCache { get; set; }
 
     public async Task<ILayer> CreateLayerAsync()
     {
@@ -25,7 +23,7 @@ public class ArcGISDynamicServiceSample : ISample
             DataSource = await CreateProviderAsync(),
         };
 
-        var arcGisLegend = new ArcGisLegend(DefaultCache);
+        var arcGisLegend = new ArcGisLegend();
         var legend = await arcGisLegend.GetLegendInfoAsync(SampleWorldCities);
 #pragma warning disable CS8602
         layer.Name = legend.layers[0].layerName ?? "ArcGisImage";
@@ -48,7 +46,7 @@ public class ArcGISDynamicServiceSample : ISample
 
     private async Task<ArcGISDynamicProvider> CreateProviderAsync()
     {
-        var capabilitiesHelper = new CapabilitiesHelper(DefaultCache);
+        var capabilitiesHelper = new CapabilitiesHelper(null);
         capabilitiesHelper.CapabilitiesReceived += CapabilitiesReceived;
         capabilitiesHelper.CapabilitiesFailed += capabilitiesHelper_CapabilitiesFailed;
         capabilitiesHelper.GetCapabilities(SampleWorldCities, CapabilitiesType.DynamicServiceCapabilities);
@@ -58,7 +56,7 @@ public class ArcGISDynamicServiceSample : ISample
             await Task.Delay(100).ConfigureAwait(false);
         }
 
-        return new ArcGISDynamicProvider(SampleWorldCities, _capabilities, persistentCache: DefaultCache)
+        return new ArcGISDynamicProvider(SampleWorldCities, _capabilities)
         {
             CRS = "EPSG:3857",
         };

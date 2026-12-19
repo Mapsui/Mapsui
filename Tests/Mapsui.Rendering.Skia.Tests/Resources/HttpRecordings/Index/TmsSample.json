@@ -1,0 +1,134 @@
+[
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "37b4519732537d64e9ee801dfd5a16a5.xml"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/0/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "10b5cb4292b1ef08f23f648479bbd49a.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/1/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "fafa125a466acd4b5bf234300a9ef252.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/1/0/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "e415b183ba8f1774e012c5c8b29c9f2f.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/1/1/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "eb01f480f0ff8ff45847927ee48141f7.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/1/1/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "20b5c49ce1504f3e7ffedacbcf5cea3e.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/0/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "ef43174e24223d5cd28f0f0a6c7578ee.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/0/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "d07885df1fc9c724be1de7b268dd9f45.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/0/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "2cbe7a4cbd24db30d0fa8f684fe62bd5.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/0/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "76d2dc6feef8dabf4e4034e0b50ad71b.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/1/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "5f2b26e08c14678249e17fe2aba20de3.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/1/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "5e3c8c9872417a3945c177b3a77fcc39.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/1/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "c22cf7a052068f6d93eadee597772c36.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/1/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "ed6adaad2ba71bc59e2793c1be8da747.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/2/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "38a631e6856f734f38cc691b904834ee.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/2/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "dc6d574eb4a9d34fa5e6b1ef6ae5034b.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/2/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "e50be511d7ba2253228e128999de026d.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/2/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "a143962fc07daa8b7a43987105dd4c86.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/3/0.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "1e9356cc28c2aaef71d26f616ce95f49.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/3/1.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "1e9356cc28c2aaef71d26f616ce95f49.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/3/2.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "3981755b157b2583059de3240b8c1ade.png"
+  },
+  {
+    "Key": "GET https://www.openbasiskaart.nl/mapcache/tms/1.0.0/osm@rd/2/3/3.png",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "019ccbef59ded48a6e14f4fadb797bf6.png"
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "Key": "GET https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php?language=ita\u0026REQUEST=GetMap\u0026BBOX=35.93308334206238,1.9999999999999991,45.563924896480785,18.999999999999996\u0026SERVICE=WMS\u0026WIDTH=800\u0026Height=453\u0026Layers=province\u0026FORMAT=image/png\u0026CRS=EPSG:6706\u0026VERSION=1.3.0\u0026Styles=",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "c8c71732c27adf0927274bc4aab19136.png"
+  },
+  {
+    "Key": "GET https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php?service=WMS\u0026request=getcapabilities",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "2b9da31c69887e89aff28b3fcaec1a75.xml"
+  }
+]

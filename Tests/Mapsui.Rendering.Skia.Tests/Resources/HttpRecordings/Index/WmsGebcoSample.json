@@ -1,0 +1,14 @@
+[
+  {
+    "Key": "GET https://wms.gebco.net/2021/mapserv?REQUEST=GetMap\u0026BBOX=39.13506,13.804827,42.13506,17.804827\u0026SERVICE=WMS\u0026WIDTH=800\u0026Height=600\u0026Layers=GEBCO_2021\u0026FORMAT=image/png\u0026CRS=EPSG:4326\u0026VERSION=1.3.0\u0026TRANSPARENT=true\u0026Styles=",
+    "Status": 200,
+    "ContentType": "image/png",
+    "File": "55a2f045f1b9140ec557578c2026d37b.png"
+  },
+  {
+    "Key": "GET https://wms.gebco.net/2021/mapserv?SERVICE=WMS\u0026REQUEST=GetCapabilities\u0026VERSION=1.3.0",
+    "Status": 200,
+    "ContentType": "text/xml",
+    "File": "cb9a5a4946ecb463d723174dccd3d3ea.xml"
+  }
+]
