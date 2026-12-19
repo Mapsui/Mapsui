@@ -208,15 +208,12 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
     private Manipulation ToManipulation(ManipulationDeltaRoutedEventArgs e)
     {
-        // Get the top-left corner of the current control relative to the screen
-        var transform = TransformToVisual(null); // null means relative to the root visual
-        var topLeft = transform.TransformPoint(new Point(0, 0));
-
-        // Calculate the relative position
-        var relativePosition = new Point(e.Position.X - topLeft.X, e.Position.Y - topLeft.Y);
-
-        var previousCenter = relativePosition.ToScreenPosition();
-        var center = previousCenter.Offset(e.Delta.Translation.X, e.Delta.Translation.Y);
+        // e.Position is relative to the MapControl, the manipulation container, on WinUI and on Uno 7. Older Uno
+        // versions reported it relative to the root (fixed in unoplatform/uno#21301). Do not subtract the offset of
+        // the control: that moves the position by the space above the map, for instance a toolbar.
+        // e.Position is the center after this delta, so the previous center is found by subtracting the delta.
+        var center = e.Position.ToScreenPosition();
+        var previousCenter = center.Offset(-e.Delta.Translation.X, -e.Delta.Translation.Y);
 
         return new Manipulation(center, previousCenter, e.Delta.Scale, e.Delta.Rotation, e.Cumulative.Rotation);
     }
