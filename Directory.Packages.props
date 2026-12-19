@@ -90,10 +90,6 @@
     <PackageVersion Include="SkiaSharp.Views.WindowsForms" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="sqlite-net-pcl" Version="1.11.285" />
     <PackageVersion Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
-	<PackageVersion Include="SourceGear.sqlite3" Version="3.55.0" />
-    <PackageVersion Include="sqlite-net-base" Version="1.10.196-beta" />
-    <PackageVersion Include="SQLitePCLRaw.config.e_sqlite3" Version="3.0.5" />
-    <PackageVersion Include="SQLitePCLRaw.core" Version="3.0.5" />
     <PackageVersion Include="Svg.Skia" Version="$(SvgSkiaVersion)" />
     <PackageVersion Include="System.Formats.Asn1" Version="9.0.0" />
     <PackageVersion Include="System.Private.Uri" Version="4.3.2" />

@@ -20,7 +20,6 @@ public sealed class VexTileAsPngCustomStyleSample : ISample, IDisposable
     static VexTileAsPngCustomStyleSample()
     {
         MbTilesDeployer.CopyEmbeddedResourceToFile("zurich.mbtiles");
-        SQLitePCL.Batteries.Init();
     }
 
     public VexTileAsPngCustomStyleSample()
