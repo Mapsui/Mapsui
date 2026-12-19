@@ -1,0 +1,20 @@
+[
+  {
+    "Key": "GET https://vogis.cnv.at/geoserver/vogis/laser_2002_04_punkte/ows?SERVICE=WFS\u0026Version=2.0.0\u0026REQUEST=GetCapabilities",
+    "Status": 200,
+    "ContentType": "application/xml",
+    "File": "05fd3fd8f56bb576279fdbedaddddcc1.xml"
+  },
+  {
+    "Key": "GET https://vogis.cnv.at/geoserver/vogis/laser_2002_04_punkte/wfs?SERVICE=WFS\u0026Version=2.0.0\u0026REQUEST=DescribeFeatureType\u0026TYPENAMES=vogis:laser_2002_04_punkte\u0026NAMESPACE=xmlns(app=http://www.deegree.org/app)",
+    "Status": 200,
+    "ContentType": "application/gml\u002Bxml; version=3.2",
+    "File": "c33782e59013f3efc27412798d1932e2.xml"
+  },
+  {
+    "Key": "GET https://vogis.cnv.at/geoserver/vogis/laser_2002_04_punkte/wfs?SERVICE=WFS\u0026Version=2.0.0\u0026REQUEST=GetFeature\u0026TYPENAMES=vogis%3alaser_2002_04_punkte\u0026srsName=EPSG%3a31254\u0026FILTER=%3cFilter\u002Bxmlns%3avogis%3d%22cnvbregdi4.net.cnv.at%3a8900%2fgeoserver%2fvogis%22\u002Bxmlns%3d%22http%3a%2f%2fwww.opengis.net%2ffes%2f2.0%22%3e%3cBBOX%3e%3cValueReference%3evogis%3athe_geom%3c%2fValueReference%3e%3cgml%3aEnvelope\u002BsrsName%3d%22EPSG%3a31254%22\u002Bxmlns%3agml%3d%22http%3a%2f%2fwww.opengis.net%2fgml%2f3.2%22%3e%3cgml%3alowerCorner%3e-34916\u002B255809%3c%2fgml%3alowerCorner%3e%3cgml%3aupperCorner%3e-34684\u002B255991%3c%2fgml%3aupperCorner%3e%3c%2fgml%3aEnvelope%3e%3c%2fBBOX%3e%3c%2fFilter%3e\u0026NAMESPACE=xmlns(vogis=cnvbregdi4.net.cnv.at%3a8900%2fgeoserver%2fvogis)",
+    "Status": 200,
+    "ContentType": "application/gml\u002Bxml; version=3.2",
+    "File": "54b6fa48e0710ac3accc31492e5379f2.xml"
+  }
+]
