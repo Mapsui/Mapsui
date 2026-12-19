@@ -22,7 +22,7 @@ Documentation-only and agent-tooling-only changes normally need relevant structu
 
 ## Process improvements
 
-After every finished change, at any validation level and also for documentation-only and agent-tooling-only changes, look back at what slowed the work down and end your report with a `## Process improvements` section. Follow the *Process improvements* section of `.agents/skills/checklist/SKILL.md`; when the checklist skill is not otherwise selected, read only that section.
+After every finished change, at any validation level and also for documentation-only and agent-tooling-only changes, look back at what slowed the work down and include a `## Process improvements` section in your report. Follow the *Process improvements* section of `.agents/skills/checklist/SKILL.md`; when the checklist skill is not otherwise selected, read only that section.
 
 ## Mockups
 
@@ -45,24 +45,23 @@ See `mockups/README.md` for the current set and the conventions in full.
 
 ## Git and GitHub actions
 
-These actions need the user's explicit permission, given in chat:
+These actions need the user's explicit permission, given in chat. The examples are not a complete list: when in doubt whether a command belongs here, ask.
 
-- creating or switching branches;
-- committing;
-- pushing;
-- opening a pull request;
-- merging a pull request;
-- rewriting pushed history: force push, rebase, or amending a pushed commit;
-- deleting branches, local or remote;
-- creating tags or releases;
-- posting to GitHub as the user: comments, reviews, and closing or reopening issues and pull requests.
+- **Anything that changes the repository's state or history:** creating or switching branches, committing, pushing, merging, rebasing, amending, deleting branches, tags.
+- **Anything that can discard work:** `git reset --hard`, `git clean`, `git checkout -- <path>`, `git restore`, dropping a stash, force pushing.
+- **Any write to GitHub:** opening, editing, or merging pull requests (title, body, labels, reviewers, draft state), creating or closing issues, comments and reviews, starting or re-running workflows, releases, and installing `gh` extensions.
 
 Read requests sensibly, not rigidly:
 
 - One request can grant several actions: "commit and open a PR" allows both.
-- A request also covers the steps it cannot be done without. Opening a pull request includes creating the branch it needs and pushing it.
-- It covers nothing beyond that. "Commit" does not include pushing, and "open a PR" does not include committing uncommitted work: ask, or say what was left out.
-- Permission holds for the request it was given in, not for later work in the session.
+- A few requests include the routine steps they need, and only these:
+  - "commit" on the default branch includes creating a branch first;
+  - "open a PR" includes creating a branch from the default branch and a normal push;
+  - a request to change an open pull request ("add it to the PR", "fix the review comments on #123") includes committing to its branch and a normal push. If you are not on that branch, ask before switching.
+- Implied steps are never destructive. Rebasing, amending pushed commits, force pushing, discarding work, deleting branches, and merging always need their own permission, also when a push is rejected or a merge is blocked: stop and report.
+- "Open a PR" does not include committing uncommitted work: ask. "Commit" does not include pushing.
+- Agreeing to a suggestion, such as a process improvement, allows editing the files, kept apart from any uncommitted work. Ask before the branch, commit, and pull request for it.
+- Permission holds for the request it was given in, unless the user says it holds longer ("commit as you go this session").
 - Diagnosing a problem, CI failures included, means reporting findings and proposing a fix, not applying, committing, or pushing it.
 
 ## Compatibility entrypoints
