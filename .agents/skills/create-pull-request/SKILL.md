@@ -9,14 +9,14 @@ Use only the `gh` CLI for GitHub operations in this workflow. Do not use an MCP 
 
 ## Preconditions
 
-The user must explicitly request creation of the pull request. Which Git actions that request covers is set by *Git and GitHub actions* in `AGENTS.md`: it includes creating the branch the pull request needs and pushing it, and it includes committing only when the user also asked for a commit. Never rewrite history to prepare the pull request.
+The user must explicitly request creation of the pull request. Which Git actions that request includes is set by *Git and GitHub actions* in `AGENTS.md`.
 
 Before creating the PR:
 
 1. Run `gh auth status` and stop with a clear explanation if authentication is unavailable.
 2. Determine the current branch. If it is the default branch, create a new branch for the work.
-3. If there are uncommitted changes that belong in the pull request and the user did not ask for a commit, ask before committing them. Then push the branch and compare `git log origin/<branch> --oneline -10` with the intended changes.
-4. Check whether a PR already exists with `gh pr view --json number,url,state,title`.
+3. Check whether the branch already has a PR with `gh pr view --json number,url,state,title`. If it has an open PR, or a merged or closed one, stop and report before pushing anything.
+4. Handle uncommitted changes as `AGENTS.md` says, then push the branch and compare `git log origin/<branch> --oneline -10` with the intended changes. If the push is rejected, stop and report.
 
 ## Decide whether the PR is stacked
 

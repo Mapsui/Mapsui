@@ -118,19 +118,19 @@ For each item, ask what would prevent the whole kind of problem next time. The f
 - architecture and code quality, when the code's structure caused the friction;
 - documentation for developers or users.
 
-Suggest workflow improvements only, not follow-up work on the feature itself. Put durable facts where they belong: build environment pitfalls in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md), pitfalls that only agents hit in *Agent pitfalls* below, project rules in `.agents/instructions/`, product and architecture knowledge in `docs/`.
+Suggest workflow improvements only, not follow-up work on the feature itself. When a suggestion records a durable fact, name where it belongs: build environment pitfalls in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md), pitfalls that only agents hit in *Agent pitfalls* below, project rules in `.agents/instructions/`, product and architecture knowledge in `docs/`.
 
 ### How to report it
 
-- Always end the report with a `## Process improvements` section, so the user can see the look-back happened. When there are suggestions, give one bullet each: the friction you hit, then the change that would prevent it and where it goes.
+- Always include a `## Process improvements` section in the report, so the user can see the look-back happened. Put it before any closing sections the user's own instructions ask for. When there are suggestions, give one bullet each: the friction you hit, then the change that would prevent it and where it goes.
 - When nothing is worth suggesting, the section is one line saying so. Do not drop the section: an absent section cannot be told apart from a skipped look-back.
-- Do not implement the suggestions in the current change. They are done in a follow-up pull request once the user agrees; ask which to take up.
+- Do not implement the suggestions in the current change, not even a one-line addition to this skill or the docs. They are done in a follow-up pull request once the user agrees; ask which to take up. What the user's agreement permits is set by *Git and GitHub actions* in `AGENTS.md`.
 
 ## Agent pitfalls
 
-Build environment problems that developers hit too (SDK version, missing workloads, test host runtime, `ENDOFLINE`) are in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md). Read that page when a build or restore fails, and add new build environment pitfalls there.
+Build environment problems that developers hit too (SDK version, missing workloads, test host runtime, `ENDOFLINE`) are in [Building Mapsui](../../../docs/general/markdown/building-mapsui.md). Read that page when a build or restore fails; new build environment pitfalls belong there.
 
-This list holds only the traps of agent tooling. Add to it when *Process improvements* finds a new one.
+This list holds only the traps of agent tooling. New ones are added through *Process improvements*.
 
 - **Multi-line scripted edits.** A large Python or shell payload inside a bash heredoc can fail on quoting. Write the script to the scratchpad directory and run it from there.
 - **Line endings.** Files written by agent tools or scripts on Windows often get CRLF, while the repository requires LF. Normalize new files to LF before running the formatting check, and say in the report when `ENDOFLINE` reports come from files you did not touch.
