@@ -28,11 +28,6 @@
  
     <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" />
     <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" />
-
-    <!-- Had to reference sqlite-net-pcl and SQLitePCLRaw.bundle_green because I get an I/O error with the SourceGear ones. -->
-    <!-- The central sqlite-net-pcl is 1.11 for VecTiles.NET in the net10.0 samples; 1.11 switches to the SourceGear provider, so stay on 1.9. -->
-    <PackageReference Include="sqlite-net-pcl" VersionOverride="1.9.172" />
-    <PackageReference Include="SQLitePCLRaw.bundle_green" />
   </ItemGroup>
 
   <ItemGroup>

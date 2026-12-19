@@ -29,8 +29,8 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.1" />
     <PackageVersion Include="BenchmarkDotNet" Version="[0.13.9,1.0.0)" />
     <PackageVersion Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
-    <PackageVersion Include="BruTile" Version="[6.0.0,7.0)" />
-    <PackageVersion Include="BruTile.MbTiles" Version="[6.0.0,7.0)" />
+    <PackageVersion Include="BruTile" Version="[6.1.0-beta.1,7.0)" />
+    <PackageVersion Include="BruTile.MbTiles" Version="[6.1.0-beta.1,7.0)" />
     <PackageVersion Include="coverlet.collector" Version="6.0.2" />
     <PackageVersion Include="DotSpatial.Projections" Version="[4.0.656,5.0.0)" />
     <PackageVersion Include="CommunityToolkit.Maui.Markup" Version="[1.0.0,2.0.0)" />
@@ -89,11 +89,6 @@
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="SkiaSharp.Views.WindowsForms" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="sqlite-net-pcl" Version="1.11.285" />
-    <PackageVersion Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
-	<PackageVersion Include="SourceGear.sqlite3" Version="3.55.0" />
-    <PackageVersion Include="sqlite-net-base" Version="1.10.196-beta" />
-    <PackageVersion Include="SQLitePCLRaw.config.e_sqlite3" Version="3.0.5" />
-    <PackageVersion Include="SQLitePCLRaw.core" Version="3.0.5" />
     <PackageVersion Include="Svg.Skia" Version="$(SvgSkiaVersion)" />
     <PackageVersion Include="System.Formats.Asn1" Version="9.0.0" />
     <PackageVersion Include="System.Private.Uri" Version="4.3.2" />

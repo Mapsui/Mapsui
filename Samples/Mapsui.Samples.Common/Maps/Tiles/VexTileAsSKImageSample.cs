@@ -23,7 +23,6 @@ public sealed class VexTileAsSKImageSample : ISample, IDisposable
     static VexTileAsSKImageSample()
     {
         MbTilesDeployer.CopyEmbeddedResourceToFile("zurich.mbtiles");
-        SQLitePCL.Batteries.Init();
     }
 
     public VexTileAsSKImageSample()

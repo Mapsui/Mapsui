@@ -112,7 +112,6 @@ public class MapRegressionTests
         var loggedErrors = new ConcurrentQueue<string>();
         try
         {
-            SQLitePCL.Batteries.Init();
             Logger.LogDelegate = (level, message, exception) =>
             {
                 SampleHelper.ConsoleLog(level, message, exception);
