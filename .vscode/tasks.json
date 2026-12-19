@@ -1,0 +1,136 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Serve: ImageComparison on localhost",
+            "type": "shell",
+            "command": "python -m http.server 8765 --directory '${workspaceFolder}'",
+            "options": { "shell": { "executable": "powershell", "args": ["-NoProfile", "-Command"] } },
+            "isBackground": true,
+            "presentation": { "reveal": "silent", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Open: ImageComparison in browser",
+            "type": "shell",
+            "command": "Start-Process 'http://localhost:8765/ImageComparison.html'",
+            "options": { "shell": { "executable": "powershell", "args": ["-NoProfile", "-Command"] } },
+            "dependsOn": ["Serve: ImageComparison on localhost"],
+            "presentation": { "reveal": "never" },
+            "problemMatcher": []
+        },
+        {
+            "label": "build: Tools.ImageComparison",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Tools/Mapsui.Tools.ImageComparison/Mapsui.Tools.ImageComparison.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.UnoPlatform (WebAssembly)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Mapsui.Samples.UnoPlatform/Mapsui.Samples.UnoPlatform.csproj",
+                "-f", "net10.0-browserwasm",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            // Starts the Uno Platform WASM dev server and opens the browser automatically.
+            // The blazorwasm launch type is Blazor-specific and does not work for Uno WASM.
+            "label": "run: Samples.UnoPlatform (WebAssembly)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "run",
+                "--project", "${workspaceFolder}/Samples/Mapsui.Samples.UnoPlatform/Mapsui.Samples.UnoPlatform.csproj",
+                "-f", "net10.0-browserwasm"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.Blazor",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Mapsui.Samples.Blazor/Mapsui.Samples.Blazor.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.Wpf",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Mapsui.Samples.Wpf/Mapsui.Samples.Wpf.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.Avalonia12.Desktop",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Avalonia12/Mapsui.Samples.Avalonia12.Desktop/Mapsui.Samples.Avalonia12.Desktop.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.WindowsForms",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Mapsui.Samples.WindowsForms/Mapsui.Samples.WindowsForms.csproj",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.UnoPlatform (Desktop)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Mapsui.Samples.UnoPlatform/Mapsui.Samples.UnoPlatform.csproj",
+                "-f", "net10.0-desktop",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "build: Samples.Maui (Windows)",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/Samples/Mapsui.Samples.Maui/Mapsui.Samples.Maui.csproj",
+                "-f", "net9.0-windows10.0.19041.0",
+                "-p:WindowsPackageType=None",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}

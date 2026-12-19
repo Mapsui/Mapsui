@@ -71,7 +71,10 @@ AppPackages/
 /website
 /docs/samples
 /docs/api/pages
-.vscode
+# Share the Run and Debug configurations; keep other VS Code files personal.
+**/.vscode/*
+!/.vscode/launch.json
+!/.vscode/tasks.json
 /Benchmarks/Mapsui.Rendering.Benchmarks/BenchmarkDotNet.Artifacts/results
 /Benchmarks/Mapsui.Rendering.Benchmarks/BenchmarkDotNet.Artifacts/*.log
 /.playwright-mcp
