@@ -82,6 +82,10 @@ The fix:
 - A machine-wide SDK needs an elevated (administrator or `sudo`) terminal for this.
 - Workloads belong to one SDK feature band. After you install a new SDK, install the workloads again.
 
+Building one target framework does not avoid this. `dotnet build -f net10.0-browserwasm` on the Uno sample still restores all its target frameworks, so it still asks for the `android` and `ios` workloads. Do not pass `-p:TargetFrameworks=net10.0-browserwasm` to get around it: a global property also reaches the referenced Mapsui projects, which then fail with `NETSDK1139`.
+
+To build one target of the Uno sample without the other workloads, change `<TargetFrameworks>` in `Samples/Mapsui.Samples.UnoPlatform/Mapsui.Samples.UnoPlatform.csproj` to only that target, for example `net10.0-browserwasm` or `net10.0-desktop`. Unlike the command-line property, this does not reach the referenced projects. Put the line back before you commit.
+
 If you cannot or do not want to install the workloads, build the projects that do not need them and let CI build the others. Say so in your pull request.
 
 ### The test host cannot find a runtime
@@ -101,6 +105,30 @@ A test run fails because the framework that the tests target is not found. This 
 ### The Uno WebAssembly AOT build
 
 The Uno sample is compiled ahead of time for WebAssembly only when you pass `-p:MapsuiUnoAot=true`. This needs the `wasm-tools` workload and takes much longer than a normal build. Only the nightly and manual runs of the Build Website workflow (`dotnet-docs.yml`) do it, so a problem in the AOT build does not show up in a pull request.
+
+## Running the Uno WebAssembly sample locally
+
+Publish the sample and serve its `wwwroot` folder with any static web server:
+
+```powershell
+dotnet publish -c Release -f net10.0-browserwasm Samples/Mapsui.Samples.UnoPlatform/Mapsui.Samples.UnoPlatform.csproj -o $env:TEMP/mapsui-uno -p:MapsuiUnoAot=false
+```
+
+The output folder is outside the repository, so it does not show up as untracked files.
+
+Like any build of the Uno sample, this needs the `android` and `ios` workloads besides `wasm-tools`, or a `<TargetFrameworks>` reduced to `net10.0-browserwasm`; see *A workload is missing* above. With the reduced line, a Debug build is enough: serve `bin/Debug/net10.0-browserwasm/wwwroot` in the project folder directly. A desktop build runs as `bin/Debug/net10.0-desktop/Mapsui.Samples.UnoPlatform.exe` in the same folder.
+
+The URL selects the sample, for example `#category=VecTiles&sample=VecTiles`. The sample reads it only at startup: changing the part after `#` in a running page does nothing until you reload.
+
+## Running the WinUI sample without MSIX packaging
+
+The WinUI sample's only launch profile deploys it as an MSIX package, so `dotnet run` does not start it. Build it unpackaged instead:
+
+```powershell
+dotnet build Samples/Mapsui.Samples.WinUI/Mapsui.Samples.WinUI/Mapsui.Samples.WinUI.csproj -p:Platform=x64 -p:WindowsPackageType=None
+```
+
+Then start `Mapsui.Samples.WinUI.exe` from `bin/x64/Debug/<target framework>/win10-x64/` in the project folder. The target framework is the one in the project file, for example `net9.0-windows10.0.19041.0`.
 
 ## Add what you find
 

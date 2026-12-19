@@ -22,6 +22,9 @@ public sealed class RasterizingTileLayerWithCustomLayerRendererSample : ISample
 {
     public string Name => "RasterizingTileLayerWithCustomLayerRenderer";
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Loops over one million points for every tile, which froze the single-threaded browser runtime for about 15 seconds."
+        : null;
 
     private const string RendererName = "rasterizing-tile-layer-custom-layer-renderer";
 

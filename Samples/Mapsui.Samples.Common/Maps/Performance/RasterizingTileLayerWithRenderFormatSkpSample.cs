@@ -8,6 +8,7 @@ using Mapsui.Samples.Common.Utilities;
 using Mapsui.Styles;
 using Mapsui.Styles.Thematics;
 using Mapsui.Tiling.Layers;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -25,6 +26,9 @@ public class RasterizingTileLayerWithRenderFormatSkpSample : ISample
     }
 
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Building the first tiles froze the single-threaded browser runtime for about 11 seconds."
+        : null;
 
     public Task<Map> CreateMapAsync() => Task.FromResult(CreateMap());
 

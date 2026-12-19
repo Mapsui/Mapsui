@@ -18,6 +18,9 @@ public sealed class RasterizingTileLayerWithCustomPointStyleSample : ISample
 {
     public string Name => "RasterizingTileLayerUsingCustomPointStyle";
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Creates one million features, which hangs the single-threaded browser runtime."
+        : null;
 
     static readonly SKPaint _paint = new() { Color = new SKColor(79, 10, 107, 192), IsAntialias = true };
 

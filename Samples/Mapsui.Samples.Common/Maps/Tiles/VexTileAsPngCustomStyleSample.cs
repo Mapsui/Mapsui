@@ -29,6 +29,9 @@ public sealed class VexTileAsPngCustomStyleSample : ISample, IDisposable
 
     public string Name => "VexTileAsPngCustomStyle";
     public string Category => "ExperimentalVectorTiles";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Renders vector tiles on the CPU from a 36 MB mbtiles file, which is too slow on the single-threaded browser runtime."
+        : null;
 
     public Task<Map> CreateMapAsync()
     {
