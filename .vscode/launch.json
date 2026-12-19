@@ -1,0 +1,77 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Tools: Image Comparison",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Tools.ImageComparison",
+            "program": "${workspaceFolder}/Tools/Mapsui.Tools.ImageComparison/bin/Debug/net9.0/Mapsui.Tools.ImageComparison.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/Tools/Mapsui.Tools.ImageComparison",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        },
+        {
+            "name": "Samples: Blazor",
+            "type": "blazorwasm",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/Samples/Mapsui.Samples.Blazor"
+        },
+        {
+            "name": "Samples: WPF",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Samples.Wpf",
+            "program": "${workspaceFolder}/Samples/Mapsui.Samples.Wpf/bin/Debug/net9.0-windows/Mapsui.Samples.Wpf.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/Samples/Mapsui.Samples.Wpf",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        },
+        {
+            "name": "Samples: Avalonia12 Desktop",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Samples.Avalonia12.Desktop",
+            "program": "${workspaceFolder}/Samples/Avalonia12/Mapsui.Samples.Avalonia12.Desktop/bin/Debug/net9.0/Mapsui.Samples.Avalonia12.Desktop.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/Samples/Avalonia12/Mapsui.Samples.Avalonia12.Desktop",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        },
+        {
+            "name": "Samples: Windows Forms",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Samples.WindowsForms",
+            "program": "${workspaceFolder}/Samples/Mapsui.Samples.WindowsForms/bin/Debug/net9.0-windows/Mapsui.Samples.WindowsForms.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/Samples/Mapsui.Samples.WindowsForms",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        },
+        {
+            "name": "Samples: Uno Platform (Desktop)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Samples.UnoPlatform (Desktop)",
+            "program": "${workspaceFolder}/Samples/Mapsui.Samples.UnoPlatform/bin/Debug/net10.0-desktop/Mapsui.Samples.UnoPlatform.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/Samples/Mapsui.Samples.UnoPlatform",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        },
+        {
+            "name": "Samples: MAUI (Windows)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build: Samples.Maui (Windows)",
+            "program": "${workspaceFolder}/Samples/Mapsui.Samples.Maui/bin/Debug/net9.0-windows10.0.19041.0/win10-x64/Mapsui.Samples.Maui.exe",
+            "args": [],
+            "cwd": "${workspaceFolder}/Samples/Mapsui.Samples.Maui",
+            "stopAtEntry": false,
+            "console": "internalConsole"
+        }
+    ]
+}
