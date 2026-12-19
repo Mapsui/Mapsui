@@ -160,7 +160,7 @@ public partial class Page1 : ComponentBase
                 Title = sample.Name;
                 if (_mapControl != null)
                     await sample.SetupAsync(_mapControl);
-                _sourceCodeUrl = $@"./codesamples/{sample.GetType().Name}.html";
+                _sourceCodeUrl = $@"./codesample.html?name={sample.GetType().Name}";
             }
         });
     }

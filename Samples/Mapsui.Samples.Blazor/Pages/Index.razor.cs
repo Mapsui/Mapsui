@@ -248,7 +248,7 @@ public sealed partial class Index : IDisposable
                 var sample = SampleBase;
                 Title = sample.Name;
                 await sample.SetupAsync(_mapControl);
-                _sourceCodeUrl = $@"./codesamples/{sample.GetType().Name}.html";
+                _sourceCodeUrl = $@"./codesample.html?name={sample.GetType().Name}";
             }
         });
     }

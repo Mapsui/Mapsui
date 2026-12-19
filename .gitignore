@@ -77,3 +77,6 @@ AppPackages/
 /.playwright-mcp
 /.codex/
 config.local.json
+
+# Copied from the sample sources at build time (see Mapsui.Samples.Blazor.csproj).
+Samples/Mapsui.Samples.Blazor/wwwroot/codesamples/

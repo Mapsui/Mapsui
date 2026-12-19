@@ -35,4 +35,21 @@
      <ProjectReference Include="..\Mapsui.Samples.Common\Mapsui.Samples.Common.csproj" />
   </ItemGroup>
 
+  <!-- The source code tab shows each sample's own .cs file, copied at build time so it is never out of date.
+       wwwroot/codesample.html loads codesamples/<SampleTypeName>.txt; .txt because every web server serves it
+       as text. A sample's file name must therefore be its class name. The files are copied, not linked: the
+       development server serves linked files empty. The folder is in .gitignore. -->
+  <ItemGroup>
+    <SampleSourceFile Include="..\Mapsui.Samples.Common\**\*Sample.cs" Exclude="..\Mapsui.Samples.Common\bin\**;..\Mapsui.Samples.Common\obj\**" />
+  </ItemGroup>
+
+  <!-- Before the static web assets are collected, so that a clean build includes the copies too. -->
+  <Target Name="CopySampleSourceFiles" BeforeTargets="ResolveStaticWebAssetsInputs;AssignTargetPaths">
+    <Copy SourceFiles="@(SampleSourceFile)" DestinationFiles="@(SampleSourceFile->'wwwroot\codesamples\%(Filename).txt')" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <Content Remove="wwwroot\codesamples\**" />
+      <Content Include="@(SampleSourceFile->'wwwroot\codesamples\%(Filename).txt')" />
+    </ItemGroup>
+  </Target>
+
 </Project>
