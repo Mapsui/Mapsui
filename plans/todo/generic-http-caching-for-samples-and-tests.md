@@ -60,7 +60,7 @@ Why this and not the alternatives: all HTTP in the library, including the BruTil
 | Images from `http(s)` sources | `Mapsui/Styles/ImageFetcher.cs:98` | **No** (an internal overload takes a handler, used by one unit test) | 100 s default |
 | Fonts from `http(s)` sources | `Mapsui/Styles/FontSourceCache.cs:45`, via `ImageFetcher` | **No** | 100 s default |
 | Generic "cached bytes" helper | `Mapsui/Extensions/CacheExtensions.cs:11` | Is itself the hook | 100 s default |
-| VecTiles.NET style, tiles, sprites, glyphs | third-party package, `Samples/.../Tiles/VecTilesSample.cs:35` | **No**, the package owns its HTTP. Not in the regression run today: the sample is net10-only and the tests run net9 | unknown |
+| VecTiles.NET style, tiles, sprites, glyphs | third-party package, `Samples/.../Tiles/VecTilesSample.cs:35` | **No**, the package owns its HTTP. Excluded from the regression run for that reason (`MapRegressionTests.AlwaysExcludedSamples`) | unknown |
 
 Thirteen places in the library create an `HttpClient`; only the two tile layers accept one from outside.
 

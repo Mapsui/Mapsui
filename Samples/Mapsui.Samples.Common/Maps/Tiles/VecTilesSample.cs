@@ -1,4 +1,4 @@
-#if NET10_0_OR_GREATER
+#if NET9_0_OR_GREATER
 using Mapsui.Extensions;
 using Mapsui.Projections;
 using Mapsui.Widgets.InfoWidgets;
@@ -12,7 +12,7 @@ namespace Mapsui.Samples.Common.Maps.Tiles;
 /// <summary>
 /// Vector tiles rendered by VecTiles.NET (https://github.com/charlenni/VecTiles.NET), styled with a
 /// MapLibre style file. VecTiles.NET is a separate project with its own NuGet packages; this
-/// sample is only in the net10.0 build of the samples, see the comment in Mapsui.Samples.Common.csproj.
+/// sample is only in the net9.0 and later builds of the samples, see the comment in Mapsui.Samples.Common.csproj.
 /// </summary>
 public sealed class VecTilesSample : ISample
 {

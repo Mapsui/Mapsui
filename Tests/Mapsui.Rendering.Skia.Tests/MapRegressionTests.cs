@@ -14,6 +14,7 @@ using Mapsui.Samples.Common.Maps.Performance;
 using Mapsui.Samples.Common.Maps.Special;
 using Mapsui.Samples.Common.Maps.Styles;
 using Mapsui.Samples.Common.Maps.Tests;
+using Mapsui.Samples.Common.Maps.Tiles;
 using Mapsui.Samples.Common.Maps.WFS;
 using Mapsui.Samples.Common.Maps.Widgets;
 using Mapsui.Samples.Common.Maps.WMS;
@@ -63,6 +64,7 @@ public class MapRegressionTests
         new WfsPointsSample(), // Its server (vogis.cnv.at) is down and GetFeature is not recorded.
         new RasterizingTileLayerWithDynamicPointsSample(), // Changes because it is dynamic.
         new ArcGISImageServiceSample(), // Changes, and its responses are not recorded yet.
+        new VecTilesSample(), // VecTiles.NET does its own HTTP, which the tests cannot record or replay.
     ];
 
     // Samples that require the experimental renderer (FontSource, RTK bidi/emoji).
