@@ -23,6 +23,7 @@ using Mapsui.Widgets;
 using Mapsui.Widgets.InfoWidgets;
 using NUnit.Framework;
 using System;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -94,16 +95,30 @@ public class MapRegressionTests
         "https://map1.viamichelin.com/map/mapdirect?map=viamichelin&z=0&x=0&y=0&",
     ];
 
+    // Errors that a sample is known to log and that say nothing about the image. Keep this list short and give
+    // each its reason.
+    private static readonly string[] _expectedErrors =
+    [
+        // LoggingWidgetSample logs one message of every level to show them in its widget.
+        "Error test",
+    ];
+
     [Test]
     [Retry(5)]
     [TestCaseSource(nameof(RegressionSamples))]
     public async Task TestSampleAsync(ISampleBase sample)
     {
         var original = Logger.LogDelegate;
+        var loggedErrors = new ConcurrentQueue<string>();
         try
         {
             SQLitePCL.Batteries.Init();
-            Logger.LogDelegate = SampleHelper.ConsoleLog;
+            Logger.LogDelegate = (level, message, exception) =>
+            {
+                SampleHelper.ConsoleLog(level, message, exception);
+                if (level == LogLevel.Error)
+                    loggedErrors.Enqueue(exception is null ? message : $"{message} ({exception.GetType().Name}: {exception.Message})");
+            };
             // At the moment of writing this comment we do not have logging in the map. To compare
             // images we disable it for now. Perhaps we want logging to be part of the test image in some cases.
             LoggingWidget.ShowLoggingInMap = ActiveMode.No; // We do not want logging in the mag
@@ -114,6 +129,15 @@ public class MapRegressionTests
                 // only take the run past the hang timeout after all.
                 throw new TimeoutException($"Sample '{sample.Name}' did not finish within {_timeLimit.TotalSeconds} seconds.");
             await test.ConfigureAwait(false);
+
+            // Mapsui logs a failed fetch and carries on, so a sample that could not get its data still renders,
+            // only with less on the map. Without this check such a sample passes as soon as its reference image
+            // was made in the same broken state.
+            var errors = loggedErrors.Where(e => !_expectedErrors.Any(p => e.Contains(p, StringComparison.Ordinal))).ToList();
+            if (errors.Count > 0)
+                Assert.Fail($"Sample '{sample.Name}' logged {errors.Count} error(s) while it was rendered. A sample in a " +
+                    $"regression test must run without errors. Fix the cause, or exclude the sample with the reason. " +
+                    $"Logged errors:\n{string.Join("\n", errors.Distinct().Take(10))}");
         }
         finally
         {

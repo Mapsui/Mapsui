@@ -169,7 +169,9 @@ Done, in one pull request together with this plan and the version 6 plan:
 - Step 6 done.
 - Recording into the sqlite files grew the Git history by about 0.9 MB, measured.
 
-Still open: step 4 (fail on a logged fetch error), step 7 for `docs/` beyond the rendering test page, and step 8.
+Still open: step 7 for `docs/` beyond the rendering test page, and step 8. Step 8 waits for a record of how often the retries are used; see [Keeping a record of what happens in test runs](test-run-observations-direction.md).
+
+Step 4 done on 19 December 2026: the regression test fails when the sample logs an error, any error and not only a fetch error. The full suite logged none, apart from the one `LoggingWidgetSample` logs on purpose.
 
 ### Stage 2: the HTTP seam (5.x, additive)
 
