@@ -8,7 +8,8 @@ date: 2026-12-18
 
 ## Summary
 
-- In version 6 every provider and tile layer requires an `HttpClient` as a constructor parameter, so code that does not supply one does not compile. Mapsui never creates or disposes a client.
+- In version 6 every provider and tile layer that makes HTTP requests requires an `HttpClient` as a constructor parameter, so code that does not supply one does not compile. Mapsui never creates or disposes a client.
+- Classes that use only local data need no client: `MemoryLayer`, `MemoryProvider`, the file-based providers, and a tile layer on a local tile source such as MBTiles.
 - The old per-provider cache hooks become compile errors that name the replacement.
 - Caching for apps becomes one `DelegatingHandler` on the injected client: one way to cache every request.
 - **Breaking:** yes, every item below. This is why it is not in 5.x.
@@ -33,7 +34,9 @@ Start this plan after that one is released.
 - Mark `WmsProvider.DefaultCache`, `WFSProvider.DefaultCache`, `OpenStreetMap.DefaultCache` and every member with an `IUrlPersistentCache` parameter (WMS, WFS, ArcGIS, `TmsTileSourceBuilder`, `CapabilitiesHelper`, `ArcGisLegend`) `[Obsolete(..., error: true)]`. The message says what to write instead. Delete them in a later major version.
 - The same for the `getBytesAsync` delegate parameters on `WmsProvider` and `Client`.
 - Make `HttpClientUtil` internal.
-- Every provider and tile layer takes a required `HttpClient` constructor parameter: non-nullable, with no overload without it, so forgetting it is a compile error. Passing `null` only gives a nullable warning, so the constructor also throws `ArgumentNullException`. The class keeps a reference to the client and never disposes it. The two `TileLayer` classes stop creating and disposing their own client (`Mapsui.Tiling/Layers/TileLayer.cs:79`, `:124`), which removes one reason for them to be disposable.
+- Every provider and tile layer that makes HTTP requests takes a required `HttpClient` constructor parameter: non-nullable, with no overload without it, so forgetting it is a compile error. Passing `null` only gives a nullable warning, so the constructor also throws `ArgumentNullException`. The class keeps a reference to the client and never disposes it. The two `TileLayer` classes stop creating and disposing their own client (`Mapsui.Tiling/Layers/TileLayer.cs:79`, `:124`), which removes one reason for them to be disposable.
+- `TileLayer` serves both web and local tile sources, so it gets two constructors: `TileLayer(IHttpTileSource, HttpClient)` with the required client, and `TileLayer(ILocalTileSource)` without one. The compiler then asks for a client only where one is used. The same split applies to the tile layer in `Mapsui.Experimental.VectorTiles` and its feature tile sources (`IFeatureHttpTileSource`, `ILocalFeatureTileSource`). A constructor that takes the general `ITileSource` does not stay, because it could not tell whether a client is needed.
+- Providers and layers that never make HTTP requests (`MemoryLayer`, `MemoryProvider`, shapefile, GeoTIFF and other file-based providers) do not change.
 - The static setting `HttpClientSettings.HttpClient` from 5.x is no longer a default for providers: a provider uses only the client it was given. What happens to the static itself (kept for the requests below, or replaced by the `RenderService` client) is decided when the work starts.
 - Requests that have no constructor to take a client, such as images and fonts from http(s) sources in styles and `GetCachedBytesAsync`, use a client on `RenderService`, which `Map` owns. This cannot be a compile-time requirement, because many maps never fetch http images. When an http image or font is fetched and no client is set, Mapsui throws an error that names the setting, the first time it happens. It does not fall back to a client of its own: a default client has no User-Agent, so BruTile would refuse its tile requests anyway, later and less clearly.
 - The per-provider credentials, proxy and header settings go: they are configuration of the injected client.
@@ -53,6 +56,7 @@ Taken with the maintainer on 18 December 2026.
 Taken with the maintainer on 19 December 2026.
 
 - **A required constructor parameter, not a fallback.** A provider without a client is a compile error, not a provider that quietly uses a client nobody configured. Failing early beats a workaround that half works. Holding a reference to an injected client is fine; what is avoided is owning it.
+- **A client only where HTTP is used.** A layer or provider on local data is never asked for a client. Raised by charlenni in review of this plan; it led to the two `TileLayer` constructors.
 - **No silent default client** for the requests that cannot take a constructor parameter: a clear error when a client is needed and missing.
 - **`HttpClient`, not a factory.** `IHttpClientFactory` comes from the `Microsoft.Extensions.Http` package, which brings dependency injection, logging and options with it: too heavy a dependency for every Mapsui user. `PooledConnectionLifetime` solves what a factory solves for long-lived clients (DNS changes). A Mapsui interface of its own would add an abstraction that apps must implement for no gain.
 
