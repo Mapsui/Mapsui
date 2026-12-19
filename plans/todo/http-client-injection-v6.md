@@ -8,7 +8,7 @@ date: 2026-12-18
 
 ## Summary
 
-- In version 6 every provider and tile layer gets its `HttpClient` injected. Mapsui never creates or disposes one for a provider.
+- In version 6 every provider and tile layer requires an `HttpClient` as a constructor parameter, so code that does not supply one does not compile. Mapsui never creates or disposes a client.
 - The old per-provider cache hooks become compile errors that name the replacement.
 - Caching for apps becomes one `DelegatingHandler` on the injected client: one way to cache every request.
 - **Breaking:** yes, every item below. This is why it is not in 5.x.
@@ -33,10 +33,11 @@ Start this plan after that one is released.
 - Mark `WmsProvider.DefaultCache`, `WFSProvider.DefaultCache`, `OpenStreetMap.DefaultCache` and every member with an `IUrlPersistentCache` parameter (WMS, WFS, ArcGIS, `TmsTileSourceBuilder`, `CapabilitiesHelper`, `ArcGisLegend`) `[Obsolete(..., error: true)]`. The message says what to write instead. Delete them in a later major version.
 - The same for the `getBytesAsync` delegate parameters on `WmsProvider` and `Client`.
 - Make `HttpClientUtil` internal.
-- Every provider and tile layer takes an injected `HttpClient` and never disposes it. The two `TileLayer` classes stop creating and disposing their own client (`Mapsui.Tiling/Layers/TileLayer.cs:79`, `:124`), which removes one reason for them to be disposable.
-- The static setting from the 5.x plan stays as the default for a provider that was given no client.
+- Every provider and tile layer takes a required `HttpClient` constructor parameter: non-nullable, with no overload without it, so forgetting it is a compile error. Passing `null` only gives a nullable warning, so the constructor also throws `ArgumentNullException`. The class keeps a reference to the client and never disposes it. The two `TileLayer` classes stop creating and disposing their own client (`Mapsui.Tiling/Layers/TileLayer.cs:79`, `:124`), which removes one reason for them to be disposable.
+- The static setting `HttpClientSettings.HttpClient` from 5.x is no longer a default for providers: a provider uses only the client it was given. What happens to the static itself (kept for the requests below, or replaced by the `RenderService` client) is decided when the work starts.
+- Requests that have no constructor to take a client, such as images and fonts from http(s) sources in styles and `GetCachedBytesAsync`, use a client on `RenderService`, which `Map` owns. This cannot be a compile-time requirement, because many maps never fetch http images. When an http image or font is fetched and no client is set, Mapsui throws an error that names the setting, the first time it happens. It does not fall back to a client of its own: a default client has no User-Agent, so BruTile would refuse its tile requests anyway, later and less clearly.
 - The per-provider credentials, proxy and header settings go: they are configuration of the injected client.
-- Document the intended use for apps, and for their coding agents: register named clients with `IHttpClientFactory` (one per server that needs its own credentials, proxy, headers or cache) and pass the named client to the provider. Design point to settle first: accept an `HttpClient` only, or also a factory, since a client held for the life of a layer does not pick up handler rotation. Taking `IHttpClientFactory` in the core would add a dependency on `Microsoft.Extensions.Http`.
+- Document the intended use for apps, and for their coding agents: one long-lived `HttpClient` per server that needs its own credentials, proxy, headers or cache, on a `SocketsHttpHandler` with `PooledConnectionLifetime` set, so a client that a layer holds for a long time still picks up DNS changes. Apps that already use `IHttpClientFactory` call `CreateClient(name)` and pass the result.
 - One timeout default for all providers instead of 10 s, 90 s and 100 s (behaviour change).
 - `IUrlPersistentCache` and the URL half of `SqlitePersistentCache` become a caching `DelegatingHandler` in `Mapsui.Extensions`: the one way for apps to cache everything.
 - BruTile's tile-keyed `IPersistentCache<byte[]>` stays; it is BruTile's API and is still the right tool for offline tile stores.
@@ -49,6 +50,12 @@ Taken with the maintainer on 18 December 2026.
 - **Old cache hooks: obsolete as compile error in 6.0,** with the replacement in the message, because that is discoverable at the moment of upgrading. Deleted in a later major version.
 - **Credentials and proxy are the app's configuration** of the client it injects, with named clients as the documented way.
 
+Taken with the maintainer on 19 December 2026.
+
+- **A required constructor parameter, not a fallback.** A provider without a client is a compile error, not a provider that quietly uses a client nobody configured. Failing early beats a workaround that half works. Holding a reference to an injected client is fine; what is avoided is owning it.
+- **No silent default client** for the requests that cannot take a constructor parameter: a clear error when a client is needed and missing.
+- **`HttpClient`, not a factory.** `IHttpClientFactory` comes from the `Microsoft.Extensions.Http` package, which brings dependency injection, logging and options with it: too heavy a dependency for every Mapsui user. `PooledConnectionLifetime` solves what a factory solves for long-lived clients (DNS changes). A Mapsui interface of its own would add an abstraction that apps must implement for no gain.
+
 ## Open questions
 
-- None for the maintainer yet. The `HttpClient`-or-factory design point above is a technical call to make when the work starts.
+- Technical, to settle when the work starts: whether the 5.x static `HttpClientSettings.HttpClient` stays in version 6 as the source of the `RenderService` client, or is replaced by a property on `RenderService` or `Map`. Either way it is no longer a default for providers.
