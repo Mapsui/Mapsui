@@ -82,6 +82,8 @@ The fix:
 - A machine-wide SDK needs an elevated (administrator or `sudo`) terminal for this.
 - Workloads belong to one SDK feature band. After you install a new SDK, install the workloads again.
 
+Building one target framework does not avoid this. `dotnet build -f net10.0-browserwasm` on the Uno sample still restores all its target frameworks, so it still asks for the `android` and `ios` workloads. Do not pass `-p:TargetFrameworks=net10.0-browserwasm` to get around it: a global property also reaches the referenced Mapsui projects, which then fail with `NETSDK1139`.
+
 If you cannot or do not want to install the workloads, build the projects that do not need them and let CI build the others. Say so in your pull request.
 
 ### The test host cannot find a runtime
@@ -101,6 +103,18 @@ A test run fails because the framework that the tests target is not found. This 
 ### The Uno WebAssembly AOT build
 
 The Uno sample is compiled ahead of time for WebAssembly only when you pass `-p:MapsuiUnoAot=true`. This needs the `wasm-tools` workload and takes much longer than a normal build. Only the nightly and manual runs of the Build Website workflow (`dotnet-docs.yml`) do it, so a problem in the AOT build does not show up in a pull request.
+
+## Running the Uno WebAssembly sample locally
+
+Publish the sample and serve its `wwwroot` folder with any static web server:
+
+```powershell
+dotnet publish -c Release -f net10.0-browserwasm Samples/Mapsui.Samples.UnoPlatform/Mapsui.Samples.UnoPlatform.csproj -o $env:TEMP/mapsui-uno -p:MapsuiUnoAot=false
+```
+
+The output folder is outside the repository, so it does not show up as untracked files.
+
+The URL selects the sample, for example `#category=VecTiles&sample=VecTiles`. The sample reads it only at startup: changing the part after `#` in a running page does nothing until you reload.
 
 ## Add what you find
 
