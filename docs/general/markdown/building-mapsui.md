@@ -120,6 +120,16 @@ Like any build of the Uno sample, this needs the `android` and `ios` workloads b
 
 The URL selects the sample, for example `#category=VecTiles&sample=VecTiles`. The sample reads it only at startup: changing the part after `#` in a running page does nothing until you reload.
 
+## Running the WinUI sample without MSIX packaging
+
+The WinUI sample's only launch profile deploys it as an MSIX package, so `dotnet run` does not start it. Build it unpackaged instead:
+
+```powershell
+dotnet build Samples/Mapsui.Samples.WinUI/Mapsui.Samples.WinUI/Mapsui.Samples.WinUI.csproj -p:Platform=x64 -p:WindowsPackageType=None
+```
+
+Then start `Mapsui.Samples.WinUI.exe` from `bin/x64/Debug/<target framework>/win10-x64/` in the project folder. The target framework is the one in the project file, for example `net9.0-windows10.0.19041.0`.
+
 ## Add what you find
 
 This page starts from the problems we have run into. If you hit a build environment problem that is not listed, add it here with its fix.
