@@ -1,6 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!--
+      The rendering regression tests run on net9.0, so every sample in the net9.0 build is compared to a reference
+      image. A sample whose data cannot be recorded must go in MapRegressionTests.AlwaysExcludedSamples.
+    -->
     <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
     <Authors>Mapsui Contributers</Authors>
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
