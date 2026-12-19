@@ -23,6 +23,9 @@ public sealed class RasterizingTileLayerWithThousandsOfPolygonsSample : ISample,
 
     public string Name => "RasterizingTileLayerWithThousandsOfPolygons";
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Builds 900,000 polygons and their index, which hangs the single-threaded browser runtime."
+        : null;
 
     public Task<Map> CreateMapAsync() => Task.FromResult(CreateMap());
 

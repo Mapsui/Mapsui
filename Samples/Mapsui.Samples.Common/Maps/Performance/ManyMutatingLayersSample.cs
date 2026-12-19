@@ -20,6 +20,9 @@ public sealed class ManyMutatingLayersSample : ISample, IDisposable
 
     public string Name => "ManyMutatingLayers";
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Five timers refresh the map every few milliseconds, which floods the single-threaded browser runtime."
+        : null;
 
     private readonly Random _random = new(123);
     private const int _featureCount = 40;

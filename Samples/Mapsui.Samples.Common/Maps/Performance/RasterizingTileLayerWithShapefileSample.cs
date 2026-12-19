@@ -7,6 +7,7 @@ using Mapsui.Samples.Common.Utilities;
 using Mapsui.Styles;
 using Mapsui.Styles.Thematics;
 using Mapsui.Tiling.Layers;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 using Mapsui.Extensions;
@@ -23,6 +24,9 @@ public class ShapefileTileSample : ISample
 
     public string Name => "RasterizingTileLayerWithShapefile";
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Building the first tiles of four layers froze the single-threaded browser runtime for about 5 seconds."
+        : null;
 
     public Task<Map> CreateMapAsync() => Task.FromResult(CreateMap());
 

@@ -3,6 +3,7 @@ using Mapsui.Samples.Common.Utilities;
 using Mapsui.Styles;
 using Mapsui.Tiling;
 using Mapsui.Tiling.Layers;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -18,6 +19,9 @@ public class BigShapefilesSample : ISample
 
     public string Name => "BigShapesfiles";
     public string Category => "Performance";
+    public string? HiddenReason => OperatingSystem.IsBrowser()
+        ? "Reads two large shapefiles in full, which hangs the single-threaded browser runtime."
+        : null;
 
     public async Task<Map> CreateMapAsync()
     {
