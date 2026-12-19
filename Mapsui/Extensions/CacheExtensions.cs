@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Mapsui.Fetcher;
+using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Mapsui.Cache;
@@ -18,6 +19,13 @@ public static class CacheExtensions
             if (getBytesAsync != null)
             {
                 bytes = await getBytesAsync(url).ConfigureAwait(false);
+            }
+            else if (SharedHttpClient.Client is { } client)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                using var response = await SharedHttpClient.SendAsync(client, request).ConfigureAwait(false);
+                response.EnsureSuccessStatusCode();
+                bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
             }
             else
             {

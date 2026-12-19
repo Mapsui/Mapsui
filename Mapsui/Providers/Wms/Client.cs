@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using Mapsui.Cache;
 using Mapsui.Extensions;
+using Mapsui.Fetcher;
 using Mapsui.Logging;
 using Mapsui.Styles;
 
@@ -266,7 +267,21 @@ public class Client
     private async Task<byte[]> GetBytesAsync(string url)
     {
         var result = _persistentCache?.Find(url);
-        if (result == null)
+        if (result == null && SharedHttpClient.Client is { } sharedClient)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            using var response = await SharedHttpClient.SendAsync(sharedClient, request,
+                headers: _httpHeaders, userAgent: _userAgent ?? "If you use BruTile please specify a user-agent specific to your app").ConfigureAwait(false);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception($"Unexpected response code: {response.StatusCode}");
+            }
+
+            result = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+            _persistentCache?.Add(url, result);
+        }
+        else if (result == null)
         {
             var handler = new HttpClientHandler();
             using var client = new HttpClient(handler);

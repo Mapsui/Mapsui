@@ -178,10 +178,8 @@ public class TileLayer : BaseLayer, IFetchableSource, IDisposable
         FetchRequested?.Invoke(this, new FetchRequestedEventArgs(ChangeType.Discrete));
     }
 
-    private HttpClient GetHttpClient() => (_httpClient, _injectedHttpClient) switch
-    {
-        (not null, _) => _httpClient!,
-        (null, not null) => _injectedHttpClient!,
-        (null, null) => throw new InvalidOperationException("Both member and injected HttpClient are null. This is a bug in the TileLayer code."),
-    };
+    // A client passed to the constructor comes first, then the app's client from HttpClientSettings, then the
+    // layer's own client.
+    private HttpClient GetHttpClient() => _injectedHttpClient ?? HttpClientSettings.HttpClient ?? _httpClient
+        ?? throw new InvalidOperationException("Both member and injected HttpClient are null. This is a bug in the TileLayer code.");
 }
