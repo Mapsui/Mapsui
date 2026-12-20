@@ -1,11 +1,11 @@
 ---
 name: status
-description: Report where the Mapsui work stands — what the maintainer has been working on lately, what is in progress or waiting, what is merged but unreleased and what release that calls for, and CI health on main. Load when the maintainer asks for the status, an overview, where things stand, what to pick up again, or what to release next.
+description: Report where the Mapsui work stands — what the maintainer has been working on lately, what is in progress or waiting, how many issues wait for triage, what is merged but unreleased and what release that calls for, and CI health on main. Load when the maintainer asks for the status, an overview, where things stand, what to pick up again, or what to release next.
 ---
 
 # Project status
 
-The maintainer works on Mapsui when time allows, sometimes not for months. This skill helps them pick up again: what they were working on, what is in progress or waiting, and what is ready to release. It describes what has happened. It does not report against a plan: there are no milestones or version plans to check, and the roadmap is a list of directions, not commitments.
+The maintainer works on Mapsui when time allows, sometimes not for months. This skill helps them pick up again: what they were working on, what is in progress or waiting, and what is ready to release. It describes what has happened. It does not report against a plan: the roadmap is a list of directions, not commitments, and the two milestones only sort issues: `6.0` for those that need the breaking release, `Later` for those that are wanted but not planned.
 
 Build the overview from live sources every time. Store nothing: no status file, no saved report.
 
@@ -33,11 +33,14 @@ Run `git fetch --tags --prune origin` first so local refs match GitHub. Run the 
    - Plans in `plans/todo/` with `status: active`.
    - Follow-ups: in the plans and PR descriptions found above, look for sections or lines about follow-up work, loose ends or "after merge" checks, and list them briefly.
 
+### Issues
+4. **What users reported.** Count the first three groups of *Gather* in `.agents/skills/triage/SKILL.md`: new issues, replies waiting for the maintainer, and issues waiting too long for the reporter. Count only; do not investigate them here.
+
 ### Release state
-4. **Releases.** `gh release list --limit 15`. Ignore tags that are not versions (such as `pages-v4-frozen-*`). Note the latest stable release and the latest pre-release, with dates.
-5. **Unreleased on main.** PRs merged since the newest version tag, grouped by title prefix (`fix:`, `feat:`, `update:`, `perf:`, `refactor:`, `sample:`, `docs:`, `test:`, `chore:`, `ci:`), as the release notes do.
-6. **Breaking changes.** A PR is breaking when its title prefix carries `!` (for example `update!:`), or its title or body says "breaking" or that it removes a package or a supported platform. Check the unreleased PRs and the open PRs.
-7. **CI on main.** `gh run list --branch main --limit 20 --json databaseId,workflowName,conclusion,status,event,headSha,createdAt`. Take the newest completed run per workflow. For each failure, read `gh run view <id> --log-failed` and classify it:
+5. **Releases.** `gh release list --limit 15`. Ignore tags that are not versions (such as `pages-v4-frozen-*`). Note the latest stable release and the latest pre-release, with dates.
+6. **Unreleased on main.** PRs merged since the newest version tag, grouped by title prefix (`fix:`, `feat:`, `update:`, `perf:`, `refactor:`, `sample:`, `docs:`, `test:`, `chore:`, `ci:`), as the release notes do.
+7. **Breaking changes.** A PR is breaking when its title prefix carries `!` (for example `update!:`), or its title or body says "breaking" or that it removes a package or a supported platform. Check the unreleased PRs and the open PRs.
+8. **CI on main.** `gh run list --branch main --limit 20 --json databaseId,workflowName,conclusion,status,event,headSha,createdAt`. Take the newest completed run per workflow. For each failure, read `gh run view <id> --log-failed` and classify it:
    - **Transient:** NuGet or other HTTP 5xx during `dotnet workload install` or restore, "runner unavailable", download timeouts. A re-run should fix it.
    - **Real:** compiler errors, test failures, analyzer errors. Name the failing project or test.
    A job named like "macOS runner unavailable" that is *skipped* is normal: it only runs when no Mac runner was found.
@@ -61,8 +64,9 @@ Use this layout, kept short. Each section names its subject so it reads on its o
 2. **In progress.** Uncommitted changes, unmerged branches and open PRs, each with its age and what it is. Then, separately, the branches that can be deleted because their PR is merged or closed.
 3. **Plans and ideas.** One line with the totals (for example "5 plans in progress or proposed, 7 done, 1 idea"), then the recently added, finished and changed ones, and the active plans.
 4. **Loose ends.** Follow-ups from plans and PRs worth picking up.
-5. **Release.** Latest stable and beta, what is unreleased on main (grouped, breaking ones marked), and the next release as worked out above.
-6. **CI on main.** Green, or per failing workflow: transient or real, with the cause.
-7. **Suggested next step.** One or two concrete actions, for example "re-run Build Website, then release 5.3.0" or "merge #3443 and release 5.4.0-beta.1".
+5. **Issues.** One line with the counts of new issues, replies waiting and issues waiting too long, with the newest few linked. When any count is not zero, suggest triage (`.agents/skills/triage/SKILL.md`).
+6. **Release.** Latest stable and beta, what is unreleased on main (grouped, breaking ones marked), and the next release as worked out above.
+7. **CI on main.** Green, or per failing workflow: transient or real, with the cause.
+8. **Suggested next step.** One or two concrete actions, for example "re-run Build Website, then release 5.3.0" or "merge #3443 and release 5.4.0-beta.1".
 
 To make the release, load `.agents/skills/create-release/SKILL.md`. The procedure is described in `docs/general/markdown/releasing.md`.

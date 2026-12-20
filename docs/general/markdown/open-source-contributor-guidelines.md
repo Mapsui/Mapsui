@@ -1,6 +1,6 @@
 ---
 title: Open Source Contributor Guidelines
-description: Guidelines for external contributors to Mapsui: signing the CLA, submitting issues first, creating focused PRs, and writing good PR titles.
+description: Guidelines for external contributors to Mapsui: signing the CLA, submitting issues first, how issues are handled, creating focused PRs, and writing good PR titles.
 ---
 
 # Open Source Contributor Guidelines
@@ -14,6 +14,12 @@ If you want to contribute, you need to sign the Contributor License Agreement (C
 ## Issues first
 
 Submit an issue before a pull request so the problem and possible solutions can be discussed before work begins.
+
+## How issues are handled
+
+- A new issue gets the label `needs-triage`. The maintainer goes through these regularly, checks them against the code and gives each a label, sometimes with a question or an answer.
+- An issue labelled `awaiting reply ⌛` waits for information from you. Without an answer in 30 days it is closed; it is reopened when the information comes.
+- The milestone `6.0` holds issues that need a breaking change and wait for version 6. `Later` holds issues that are wanted but not planned for a version. `help-wanted` means a pull request is welcome.
 
 ## Create small PRs focused on one topic
 
