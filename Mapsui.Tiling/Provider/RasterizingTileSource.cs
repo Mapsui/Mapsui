@@ -26,7 +26,8 @@ public class RasterizingTileSource : ILocalTileSource, ILayerFeatureInfo
     private readonly ILayer _layer;
     private readonly ITileSchema _tileSchema;
     private readonly Attribution _attribution;
-    private readonly IProvider? _dataSource;
+    private readonly IProjection? _projection;
+    private ProjectedDataSource? _projectedDataSource;
     private readonly RenderFormat _renderFormat;
     private readonly ConcurrentDictionary<TileIndex, double> _searchSizeCache = new();
     private readonly IMapRenderer _defaultRenderer = DefaultRendererFactory.GetRenderer();
@@ -46,19 +47,9 @@ public class RasterizingTileSource : ILocalTileSource, ILayerFeatureInfo
         _tileSchema = tileSchema ?? new GlobalSphericalMercator();
         _attribution = new Attribution(_layer.Attribution.Text ?? string.Empty, _layer.Attribution.Url ?? string.Empty);
 
+        _projection = projection;
+
         _renderService.VectorCache.Enabled = false;
-
-        if (_layer is ILayerDataSource<IProvider> { DataSource: { } } dataSourceLayer)
-        {
-            _dataSource = dataSourceLayer.DataSource;
-
-            // The TileSchema and the _dataSource.CRS are different Project it.
-            if (!string.IsNullOrEmpty(_dataSource.CRS) && _dataSource.CRS != Schema.Srs)
-                _dataSource = new ProjectingProvider(_dataSource, projection)
-                {
-                    CRS = Schema.Srs // The Schema SRS
-                };
-        }
     }
 
     public IPersistentCache<byte[]> PersistentCache { get; set; }
@@ -209,13 +200,38 @@ public class RasterizingTileSource : ILocalTileSource, ILayerFeatureInfo
 
     private async Task<IEnumerable<IFeature>> GetFeaturesAsync(FetchInfo fetchInfo)
     {
-        if (_dataSource != null)
+        var dataSource = GetDataSource();
+        if (dataSource != null)
         {
-            return await _dataSource.GetFeaturesAsync(fetchInfo);
+            return await dataSource.GetFeaturesAsync(fetchInfo);
         }
 
         return _layer.GetFeatures(fetchInfo.Extent, fetchInfo.Resolution);
     }
+
+    // The layer's DataSource is read on every fetch, not once in the constructor, because it can be
+    // replaced after the RasterizingTileLayer was created (issue #2486). The projecting wrapper is
+    // kept until the source or its CRS changes, so it is not rebuilt for every tile.
+    private IProvider? GetDataSource()
+    {
+        if (_layer is not ILayerDataSource<IProvider> { DataSource: { } dataSource })
+            return null;
+
+        var projected = _projectedDataSource;
+        if (projected is not null && ReferenceEquals(projected.Source, dataSource) && projected.Crs == dataSource.CRS)
+            return projected.Provider;
+
+        IProvider provider = !string.IsNullOrEmpty(dataSource.CRS) && dataSource.CRS != Schema.Srs
+            ? new ProjectingProvider(dataSource, _projection) { CRS = Schema.Srs }
+            : dataSource;
+
+        // The search sizes were measured on the features of the previous source.
+        _searchSizeCache.Clear();
+        _projectedDataSource = new ProjectedDataSource(dataSource, dataSource.CRS, provider);
+        return provider;
+    }
+
+    private sealed record ProjectedDataSource(IProvider Source, string? Crs, IProvider Provider);
 
     public ITileSchema Schema => _tileSchema;
     public string Name => _layer.Name;
