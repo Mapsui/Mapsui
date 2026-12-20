@@ -35,6 +35,7 @@ public class WfsGeometryFilterSample : ISample
             map.Layers.Add(CreateWfsLayer(filterProvider));
             map.Layers.Add(CreateLabelLayer(filterProvider));
 
+            // Tap the district to see all its attributes, read because of ReadAllAttributes.
             map.Widgets.Add(new MapInfoWidget(map, l => l.Name == layerName));
 
             map.Navigator.CenterOnAndZoomTo(new MPoint(964406.63616331492, 6055489.2309588827), map.Navigator.Resolutions[10]);
@@ -69,7 +70,9 @@ public class WfsGeometryFilterSample : ISample
         provider.QuickGeometries = false;
         provider.GetFeatureGetRequest = true;
         provider.CRS = crs;
-        provider.Labels = [labelField];
+        // Read every property of the feature type, not only the label field. Without this only the
+        // properties listed in Labels end up in the feature's fields.
+        provider.ReadAllAttributes = true;
         await provider.InitAsync();
 
         return provider;
