@@ -42,7 +42,7 @@ public class WmsProvider : IProvider, IProjectingProvider, ILayerFeatureInfo
     private readonly Client? _wmsClient;
     private Func<string, Task<byte[]>>? _getBytesAsync;
     private readonly IUrlPersistentCache? _persistentCache;
-    private static int[]? _axisOrder;
+    private int[]? _axisOrder;
     private readonly CrsAxisOrderRegistry _crsAxisOrderRegistry = new();
 
     public static IUrlPersistentCache? DefaultCache { get; set; }
@@ -541,22 +541,117 @@ public class WmsProvider : IProvider, IProjectingProvider, ILayerFeatureInfo
 
     public string? UserAgent { get; set; }
 
+    /// <summary>
+    /// Gets the extent of the added layers (or of the root layer when none are added) in <see cref="CRS"/>.
+    /// </summary>
+    /// <remarks>
+    /// For each layer the bounding box in <see cref="CRS"/> is used, inherited from the parent layers when
+    /// the layer has none. When there is none in the whole chain, the geographic bounding box is converted,
+    /// if <see cref="CRS"/> is EPSG:3857 (or one of its aliases), EPSG:4326 or CRS:84.
+    /// </remarks>
     public MRect? GetExtent()
     {
-        if (CRS != null && _wmsClient != null && _wmsClient.Layer.BoundingBoxes.TryGetValue(CRS, out var value))
+        if (CRS == null || _wmsClient == null)
+            return null;
+
+        var root = _wmsClient.Layer;
+        IEnumerable<string?> layerNames = LayerList is { Count: > 0 } ? LayerList : new[] { root.Name };
+
+        MRect? result = null;
+        foreach (var layerName in layerNames)
         {
-            if (AxisOrder.IsNaturalOrder())
-            {
-                return value;
-            }
+            var path = new List<Client.WmsServerLayer>();
+            if (!TryFindLayerPath(root, layerName, path))
+                continue;
+            if (GetLayerExtent(path) is { } extent)
+                result = result == null ? extent : result.Join(extent);
+        }
+        return result;
+    }
 
-            // change x with y
-            var temp = value;
-            return new MRect(temp.MinY, temp.MinX, temp.MaxY, temp.MaxX);
+    private static readonly string[] _webMercatorAliases = ["EPSG:3857", "EPSG:900913", "EPSG:3785", "EPSG:102100", "EPSG:102113"];
+    private const double _webMercatorMaxLatitude = 85.05112878;
 
+    private static bool IsWebMercator(string crs) =>
+        _webMercatorAliases.Any(alias =>
+            string.Equals(alias, crs, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(alias[5..], crs, StringComparison.OrdinalIgnoreCase)); // Some 1.1.x servers leave out the 'EPSG:' prefix
+
+    private static bool TryFindLayerPath(Client.WmsServerLayer layer, string? name, List<Client.WmsServerLayer> path)
+    {
+        path.Add(layer);
+        if (name == layer.Name)
+            return true;
+        foreach (var childLayer in layer.ChildLayers ?? [])
+            if (TryFindLayerPath(childLayer, name, path))
+                return true;
+        path.RemoveAt(path.Count - 1);
+        return false;
+    }
+
+    /// <param name="path">The layer path from the root to the layer itself.</param>
+    private MRect? GetLayerExtent(List<Client.WmsServerLayer> path)
+    {
+        var crs = CRS!;
+        var isWebMercator = IsWebMercator(crs);
+
+        // WMS 1.3.0 lets a child layer inherit the bounding boxes of its parents, so look up from the layer itself.
+        for (var i = path.Count - 1; i >= 0; i--)
+        {
+            var boundingBoxes = path[i].BoundingBoxes;
+            if (boundingBoxes == null)
+                continue;
+            var box = boundingBoxes.FirstOrDefault(b => string.Equals(b.Key, crs, StringComparison.OrdinalIgnoreCase)).Value;
+            if (box == null && isWebMercator)
+                box = boundingBoxes.FirstOrDefault(b => IsWebMercator(b.Key)).Value;
+            if (box == null)
+                continue;
+
+            var extent = IsBoundingBoxInAxisOrder() && !AxisOrder.IsNaturalOrder()
+                ? new MRect(box.MinY, box.MinX, box.MaxY, box.MaxX)
+                : box;
+            return isWebMercator ? ClampToWebMercatorWorld(extent) : extent;
+        }
+
+        for (var i = path.Count - 1; i >= 0; i--)
+        {
+            var lonLat = path[i].LatLonBoundingBox;
+            if (lonLat == null && path[i].BoundingBoxes?.TryGetValue("CRS:84", out var crs84Box) == true)
+                lonLat = crs84Box;
+            if (lonLat == null)
+                continue;
+
+            if (isWebMercator)
+                return FromLonLat(lonLat);
+            if (string.Equals(crs, "EPSG:4326", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(crs, "CRS:84", StringComparison.OrdinalIgnoreCase))
+                return lonLat;
+            return null;
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// In WMS 1.3.0 the BoundingBox coordinates are in the axis order of the CRS, in WMS 1.1.x always x,y.
+    /// </summary>
+    private bool IsBoundingBoxInAxisOrder() => (_wmsClient?.WmsVersion ?? "1.3.0") == "1.3.0";
+
+    private static MRect FromLonLat(MRect lonLat)
+    {
+        var (minX, minY) = SphericalMercator.FromLonLat(
+            Math.Clamp(lonLat.MinX, -180, 180), Math.Clamp(lonLat.MinY, -_webMercatorMaxLatitude, _webMercatorMaxLatitude));
+        var (maxX, maxY) = SphericalMercator.FromLonLat(
+            Math.Clamp(lonLat.MaxX, -180, 180), Math.Clamp(lonLat.MaxY, -_webMercatorMaxLatitude, _webMercatorMaxLatitude));
+        return new MRect(minX, minY, maxX, maxY);
+    }
+
+    private static MRect ClampToWebMercatorWorld(MRect extent)
+    {
+        var (worldMax, _) = SphericalMercator.FromLonLat(180, 0);
+        return new MRect(
+            Math.Clamp(extent.MinX, -worldMax, worldMax), Math.Clamp(extent.MinY, -worldMax, worldMax),
+            Math.Clamp(extent.MaxX, -worldMax, worldMax), Math.Clamp(extent.MaxY, -worldMax, worldMax));
     }
 
     public bool? IsCrsSupported(string crs)
