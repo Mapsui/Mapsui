@@ -32,8 +32,7 @@
       {
         "files": [
           "index.md",
-          "pages/**.yml",
-          "../codesamples/**.md"
+          "pages/**.yml"
         ]
       }
     ],
