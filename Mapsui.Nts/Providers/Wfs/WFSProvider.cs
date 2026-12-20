@@ -204,7 +204,9 @@ public class WFSProvider : IProvider, IDisposable
     }
 
     /// <summary>
-    /// Gets or sets the property of the featuretype responsible for labels
+    /// Gets or sets the properties of the featuretype to request and to store in each feature's fields.
+    /// Only the properties listed here are read from the 'GetFeature' response, unless
+    /// <see cref="ReadAllAttributes"/> is set.
     /// </summary>
     public List<string> Labels
     {
@@ -215,6 +217,19 @@ public class WFSProvider : IProvider, IDisposable
             _initialized = false;
         }
     }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether every property of the featuretype is requested and stored
+    /// in each feature's fields, instead of only the properties in <see cref="Labels"/>.
+    /// The feature identifier from the response (the 'gml:id' or 'fid' attribute) is stored in the
+    /// <c>gml_id</c> field. The default is false.
+    /// </summary>
+    /// <remarks>
+    /// The property names come from the 'DescribeFeatureType' response, available in
+    /// <see cref="WfsFeatureTypeInfo.Elements"/>. When those are not known, a query throws an
+    /// <see cref="InvalidOperationException"/>.
+    /// </remarks>
+    public bool ReadAllAttributes { get; set; }
 
     /// <summary>
     /// Gets or sets the network credentials used for authenticating the request with the Internet resource
@@ -560,16 +575,18 @@ public class WFSProvider : IProvider, IDisposable
 
         GeometryFactory? geomFactory = null;
 
-        if (_labels.Count > 0)
+        var properties = ReadAllAttributes ? GetAllPropertyNames(_featureTypeInfo) : _labels;
+
+        if (properties.Count > 0)
         {
-            _featureTypeInfo.LabelFields = _labels;
+            _featureTypeInfo.LabelFields = properties;
             _quickGeometries = false;
         }
 
         // Configuration for GetFeature request */
         var config = new WFSClientHttpConfigurator(_textResources);
         var httpClientUtil = CreateHttpClientUtil();
-        config.ConfigureForWfsGetFeatureRequest(httpClientUtil, _featureTypeInfo, _labels, bbox, _ogcFilter,
+        config.ConfigureForWfsGetFeatureRequest(httpClientUtil, _featureTypeInfo, properties, bbox, _ogcFilter,
                                                 _getFeatureGetRequest);
 
         try
@@ -664,6 +681,7 @@ public class WFSProvider : IProvider, IDisposable
             }
 
             geomFactory.AxisOrder = AxisOrder;
+            geomFactory.ReadFeatureId = ReadAllAttributes;
             await geomFactory.CreateGeometriesAsync(features);
             return features;
         }
@@ -672,6 +690,27 @@ public class WFSProvider : IProvider, IDisposable
         {
             geomFactory?.Dispose();
         }
+    }
+
+    /// <summary>
+    /// Returns the names of all non-geometry properties of the featuretype, as found by 'DescribeFeatureType',
+    /// followed by any <see cref="Labels"/> not among them.
+    /// </summary>
+    private List<string> GetAllPropertyNames(WfsFeatureTypeInfo featureTypeInfo)
+    {
+        if (featureTypeInfo.Elements.Count == 0)
+            throw new InvalidOperationException(
+                $"{nameof(ReadAllAttributes)} needs the property names of feature type '{featureTypeInfo.Name}', " +
+                $"but {nameof(WfsFeatureTypeInfo)}.{nameof(WfsFeatureTypeInfo.Elements)} is empty. " +
+                $"Either the 'DescribeFeatureType' response did not list them, or the {nameof(WfsFeatureTypeInfo)} " +
+                $"was created without them. Add them to {nameof(WfsFeatureTypeInfo.Elements)} or list the properties in {nameof(Labels)}.");
+
+        return featureTypeInfo.Elements
+            .Select(e => e.Name)
+            .Concat(_labels)
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
     }
 
     private HttpClientUtil CreateHttpClientUtil()

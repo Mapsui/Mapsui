@@ -47,6 +47,17 @@ internal abstract class GeometryFactory : IDisposable
     /// </summary>
     internal int[] AxisOrder { get; set; } = [0, 1]; // default value
 
+    /// <summary>
+    /// Gets or sets whether the feature identifier ('gml:id', or 'fid' in GML 2) is stored in the
+    /// <see cref="FeatureIdField"/> field of each feature.
+    /// </summary>
+    internal bool ReadFeatureId { get; set; }
+
+    /// <summary>
+    /// The name of the field that holds the feature identifier, the same name GDAL uses.
+    /// </summary>
+    internal const string FeatureIdField = "gml_id";
+
     protected string GmlNs => FeatureTypeInfo.GmlNs;
 
     /// <summary>
@@ -189,6 +200,14 @@ internal abstract class GeometryFactory : IDisposable
         {
             if (reader.NodeType == XmlNodeType.Element)
             {
+                // Label values are only collected from a reader on a feature, whose root element is the feature.
+                if (labels != null && ReadFeatureId && reader.Depth == 0)
+                {
+                    var featureId = reader.GetAttribute("id", GmlNs) ?? reader.GetAttribute("fid");
+                    if (featureId != null)
+                        labels.TryAdd(FeatureIdField, featureId);
+                }
+
                 if (pathNodes[0].Matches(reader))
                 {
                     pathNodes.RemoveAt(0);
@@ -209,7 +228,8 @@ internal abstract class GeometryFactory : IDisposable
                             if (labelName.Contains(':'))
                                 labelName = labelName.Split(':')[1];
 
-                            labels.Add(labelName, labelValue);
+                            // A property that occurs more than once keeps its first value.
+                            labels.TryAdd(labelName, labelValue);
                         }
 
 
@@ -883,6 +903,7 @@ internal class UnspecifiedGeometryFactoryWfs100Gml2 : GeometryFactory
 
         await geometryFactory.InitAsync();
         geometryFactory.AxisOrder = AxisOrder;
+        geometryFactory.ReadFeatureId = ReadFeatureId;
         await geometryFactory.CreateGeometriesAsync(features);
         return Geometries;
     }
