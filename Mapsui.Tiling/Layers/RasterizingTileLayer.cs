@@ -6,6 +6,7 @@ using Mapsui.Fetcher;
 using Mapsui.Layers;
 using Mapsui.Manipulations;
 using Mapsui.Projections;
+using Mapsui.Providers;
 using Mapsui.Rendering;
 using Mapsui.Tiling.Fetcher;
 using Mapsui.Tiling.Provider;
@@ -58,12 +59,21 @@ public class RasterizingTileLayer : TileLayer, ISourceLayer, IFetchableSource, I
     {
         SourceLayer = layer;
         Name = layer.Name;
-        SourceLayer.DataChanged += (s, e) =>
+        SourceLayer.DataChanged += (s, e) => RefreshTiles();
+        SourceLayer.PropertyChanged += (s, e) =>
         {
-            ClearCache(); // It would cause less flicker if we could invalidate the tiles so that they could still be used by the renderer but would be replaced by the fetcher.
-            DataHasChanged();
-            OnFetchRequested();
+            // The source layer is usually not in Map.Layers, so nothing else fetches its new
+            // DataSource. Without this the old tiles stay until the user clears the cache (issue #2486).
+            if (e.PropertyName == nameof(ILayerDataSource<IProvider>.DataSource))
+                RefreshTiles();
         };
+    }
+
+    private void RefreshTiles()
+    {
+        ClearCache(); // It would cause less flicker if we could invalidate the tiles so that they could still be used by the renderer but would be replaced by the fetcher.
+        DataHasChanged();
+        OnFetchRequested();
     }
 
     public ILayer SourceLayer { get; }
