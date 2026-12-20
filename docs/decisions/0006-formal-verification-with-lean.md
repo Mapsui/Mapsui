@@ -1,9 +1,9 @@
 ---
-title: "0005: No formal verification with Lean, for now"
+title: "0006: No formal verification with Lean, for now"
 status: accepted
 ---
 
-# 0005: No formal verification with Lean, for now
+# 0006: No formal verification with Lean, for now
 
 Status: accepted, December 2026. The experiment is kept in the closed pull request [#3495](https://github.com/Mapsui/Mapsui/pull/3495).
 
