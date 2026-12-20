@@ -19,7 +19,7 @@ A map that is slow is a map people stop using. Features are visible; speed is no
 - `Benchmarks/Mapsui.Rendering.Benchmarks` renders fixed scenarios headless with BenchmarkDotNet and reports time and allocations per scenario for both renderers.
 - The rendering regression tests in `Tests/Mapsui.Rendering.Skia.Tests` keep output correct while performance work changes how it is produced.
 
-The scenario table and baseline numbers are maintained in this page once the tooling of stage 1 in the [rendering engine plan](../../../plans/todo/rendering-engine-plan.md) lands.
+The scenario table and baseline numbers are maintained in this page once the performance tooling of the [rendering engine plan](https://github.com/Mapsui/Mapsui/blob/main/plans/todo/rendering-engine-plan.md) lands.
 
 ## What every change must do
 
