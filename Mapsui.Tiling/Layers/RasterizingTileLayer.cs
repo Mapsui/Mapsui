@@ -71,6 +71,8 @@ public class RasterizingTileLayer : TileLayer, ISourceLayer, IFetchableSource, I
 
     private void RefreshTiles()
     {
+        // Without this the tile source would return the old tiles from the persistent cache.
+        RasterizingTileSource.InvalidatePersistentCache();
         ClearCache(); // It would cause less flicker if we could invalidate the tiles so that they could still be used by the renderer but would be replaced by the fetcher.
         DataHasChanged();
         OnFetchRequested();

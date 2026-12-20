@@ -45,10 +45,10 @@ public class RasterizingTileSourceTests
         });
     }
 
-    private static MemoryProvider CreatePointProvider(double x, double y)
+    internal static MemoryProvider CreatePointProvider(double x, double y)
         => new([new GeometryFeature(new Point(x, y))]);
 
-    private static int CountDrawnPixels(SKBitmap bitmap, bool northEast)
+    internal static int CountDrawnPixels(SKBitmap bitmap, bool northEast)
     {
         var half = bitmap.Width / 2;
         var xRange = northEast ? Enumerable.Range(half, half) : Enumerable.Range(0, half);
