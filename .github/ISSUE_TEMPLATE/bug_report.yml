@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in Mapsui does not work as expected.
+labels: ["needs-triage"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Mapsui version
+      description: The version of the NuGet package, or the branch if you build Mapsui from source.
+      placeholder: 5.3.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Mapsui platform
+      description: Where did you see the bug? Select all that apply.
+      multiple: true
+      options:
+        - MAUI
+        - Avalonia
+        - WPF
+        - WinUI
+        - Uno Platform
+        - Blazor
+        - Eto Forms
+        - Windows Forms
+        - .NET for Android
+        - .NET for iOS
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS
+      description: For example Windows 11, Android 14 on a Pixel 8, iOS 18 on an iPad. Mention the browser for Blazor.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What happens, and what did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: Steps, or better, a small piece of code or a sample that shows the problem. A modified Mapsui sample is the quickest way for us to see it.
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, stack traces, platforms on which it does work, anything else that may help.
