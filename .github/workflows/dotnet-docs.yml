@@ -14,6 +14,8 @@ on:
       - 'AGENTS.md'
       - 'CLAUDE.md'
       - 'GEMINI.md'
+      # Decision records live under docs/ but are not part of the site.
+      - 'docs/decisions/**'
   # The Uno sample is only AOT compiled (about 15 minutes extra) in the nightly run and, by default, in
   # a manual run. Pushes deploy right away with the interpreted Uno sample; the next nightly or manual
   # run puts the AOT version back.
@@ -34,6 +36,8 @@ on:
       - main
     paths:
       - 'docs/**'
+      # Decision records live under docs/ but are not part of the site.
+      - '!docs/decisions/**'
       - 'Samples/Mapsui.Samples.Blazor/**'
       - 'Samples/Mapsui.Samples.UnoPlatform/**'
       - 'Scripts/BuildDocumentationWebSite.ps1'
