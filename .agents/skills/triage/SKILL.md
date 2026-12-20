@@ -22,10 +22,13 @@ gh api "repos/Mapsui/Mapsui/issues?state=open&per_page=100" --paginate --jq '.[]
 Sort the result into these groups:
 
 1. **New.** Issues with the label `needs-triage`, and issues by outside users that have no label at all (blank issues and issues opened through the API get no label from the forms).
-2. **Replies waiting for the maintainer.** Issues updated in the last 90 days whose last comment is by someone other than a maintainer. Check each one in parallel:
+2. **Replies waiting for the maintainer.** Open issues whose last comment was written in the last 90 days by someone other than a maintainer. Go by the date of the comment, not by the issue's `updated_at`: a label or milestone change also updates an issue, so a milestone cleanup would make old issues look new. Get the recent comments of the whole repository in one call and keep the newest per issue:
+   ```
+   gh api "repos/Mapsui/Mapsui/issues/comments?since=<date 90 days ago>&per_page=100" --paginate --jq '.[] | {issue: (.issue_url | split("/") | last | tonumber), author: .user.login, association: .author_association, created_at}'
+   ```
+   `since` filters on the comment's last edit, so drop comments whose `created_at` is older than the 90 days. The list includes comments on pull requests and closed issues; keep only the open issues from the first list. An issue with `awaiting reply ⌛` and a reply from the reporter belongs here.
+3. **Waiting too long.** Issues with `awaiting reply ⌛` whose last comment is a maintainer's and was written more than 30 days ago. These are few; check each one:
    `gh issue view <n> --json comments --jq '.comments[-1] | {author: .author.login, association: .authorAssociation, createdAt}'`
-   An issue with `awaiting reply ⌛` and a reply from the reporter belongs here.
-3. **Waiting too long.** Issues with `awaiting reply ⌛` whose last comment is a maintainer's and older than 30 days.
 4. **Pull requests by outside users** whose last comment is not a maintainer's. List them; do not review them here.
 
 When there is nothing in any group, say so in one line and stop.
