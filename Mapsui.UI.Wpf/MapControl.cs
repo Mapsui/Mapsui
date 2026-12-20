@@ -31,6 +31,11 @@ public partial class MapControl : Grid, IMapControl, IDisposable
     }
 
     private readonly ManipulationTracker _manipulationTracker = new();
+    // Tracks whether this control saw the left button go down. On some machines WPF reports
+    // MouseEventArgs.LeftButton as Pressed in MouseMove events after MouseLeftButtonUp. Without this
+    // field those moves pan the map while the user moves back to start the next drag, so the map
+    // jumps in the opposite direction. See https://github.com/Mapsui/Mapsui/discussions/3267
+    private bool _isLeftButtonDown;
 
     public MapControl()
     {
@@ -45,6 +50,7 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
         MouseMove += MapControlMouseMove;
         MouseLeave += MapControlMouseLeave;
+        LostMouseCapture += MapControlLostMouseCapture;
         MouseWheel += MapControlMouseWheel;
 
         ManipulationInertiaStarting += OnManipulationInertiaStarting;
@@ -111,6 +117,7 @@ public partial class MapControl : Grid, IMapControl, IDisposable
     {
         var position = e.GetPosition(this).ToScreenPosition();
         _manipulationTracker.Restart([position]);
+        _isLeftButtonDown = true;
 
         if (OnPointerPressed([position]))
             return;
@@ -120,9 +127,15 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
     private void MapControlMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        _isLeftButtonDown = false;
         var position = e.GetPosition(this).ToScreenPosition();
         OnPointerReleased([position]);
         ReleaseMouseCapture();
+    }
+
+    private void MapControlLostMouseCapture(object sender, MouseEventArgs e)
+    {
+        _isLeftButtonDown = false;
     }
 
     private void MapControl_TouchDown(object? sender, TouchEventArgs e)
@@ -233,8 +246,10 @@ public partial class MapControl : Grid, IMapControl, IDisposable
         return Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift);
     }
 
-    private static bool IsHovering(MouseEventArgs e)
+    private bool IsHovering(MouseEventArgs e)
     {
-        return e.LeftButton != MouseButtonState.Pressed;
+        if (e.LeftButton != MouseButtonState.Pressed)
+            _isLeftButtonDown = false; // Recover if the button was released where we could not see the MouseLeftButtonUp.
+        return !_isLeftButtonDown;
     }
 }
