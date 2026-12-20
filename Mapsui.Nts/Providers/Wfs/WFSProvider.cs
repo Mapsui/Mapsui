@@ -86,6 +86,9 @@ public class WFSProvider : IProvider, IDisposable
     private readonly CrsAxisOrderRegistry _crsAxisOrderRegistry = new();
     private readonly SemaphoreSlim _init = new(1, 1);
     private bool _initialized;
+    // True when a constructor was given the feature type metadata, so 'GetCapabilities' and
+    // 'DescribeFeatureType' must not be requested.
+    private readonly bool _featureTypeInfoSupplied;
     private readonly string? _uriScheme;
 
     // The type of geometry can be specified in case of unprecise information (e.g. 'GeometryAssociationType').
@@ -388,7 +391,7 @@ public class WFSProvider : IProvider, IDisposable
     /// <returns></returns>
     public async Task InitAsync()
     {
-        if (_initialized)
+        if (_initialized || _featureTypeInfoSupplied)
             return;
 
         await _init.WaitAsync();
@@ -420,6 +423,7 @@ public class WFSProvider : IProvider, IDisposable
     {
         _persistentCache = persistentCache ?? DefaultCache;
         _featureTypeInfo = featureTypeInfo;
+        _featureTypeInfoSupplied = true;
 
         _textResources = wfsVersion switch
         {
@@ -467,6 +471,7 @@ public class WFSProvider : IProvider, IDisposable
 
         _featureTypeInfo = new WfsFeatureTypeInfo(serviceUri, nsPrefix, featureTypeNamespace, featureType,
             geometryName, geometryType, _textResources.NSGML);
+        _featureTypeInfoSupplied = true;
         _wfsVersion = wfsVersion;
     }
 
@@ -853,7 +858,10 @@ public class WFSProvider : IProvider, IDisposable
             _featureTypeInfo.ServiceUri =
                 _featureTypeInfo.ServiceUri.Remove(_featureTypeInfo.ServiceUri.Length - 1);
 
-        _featureTypeInfo.ServiceUri = _featureTypeInfo.ServiceUri != null && _uriScheme != null ? _featureTypeInfo.ServiceUri.AssureUriScheme(_uriScheme) : null;
+        // Without a GetCapabilities address (the getCapabilitiesCache constructor) the scheme is unknown,
+        // so the address from the capabilities is used as it is.
+        if (_featureTypeInfo.ServiceUri != null && _uriScheme != null)
+            _featureTypeInfo.ServiceUri = _featureTypeInfo.ServiceUri.AssureUriScheme(_uriScheme);
         /* URI for DescribeFeatureType request */
         var describeFeatureTypeUri = _featureTypeInfoQueryManager.GetValueFromNode
             (_featureTypeInfoQueryManager.Compile(_textResources.XPATH_DESCRIBEFEATURETYPERESOURCE));
@@ -863,7 +871,8 @@ public class WFSProvider : IProvider, IDisposable
             describeFeatureTypeUri =
                 describeFeatureTypeUri.Remove(describeFeatureTypeUri.Length - 1);
 
-        describeFeatureTypeUri = describeFeatureTypeUri != null && _uriScheme != null ? describeFeatureTypeUri.AssureUriScheme(_uriScheme) : null;
+        if (describeFeatureTypeUri != null && _uriScheme != null)
+            describeFeatureTypeUri = describeFeatureTypeUri.AssureUriScheme(_uriScheme);
         /* Spatial reference ID */
         var srid = _featureTypeInfoQueryManager.GetValueFromNode
             (_featureTypeInfoQueryManager.Compile(_textResources.XPATH_SRS), [new DictionaryEntry("_param1", featureQueryName)]);
@@ -954,9 +963,12 @@ public class WFSProvider : IProvider, IDisposable
 
         /* Initialize IXPathQueryManager with configured HttpClientUtil */
         describeFeatureTypeQueryManager.ResetNamespaces();
+        if (describeFeatureTypeUri == null)
+            throw new InvalidOperationException(
+                $"No 'DescribeFeatureType' address for feature type '{featureQueryName}': the capabilities do not list one " +
+                "and there is no GetCapabilities address to fall back on.");
         await describeFeatureTypeQueryManager.SetDocumentToParseAsync(config.ConfigureForWfsDescribeFeatureTypeRequest
-                                                               (httpClientUtil, describeFeatureTypeUri!, // is set in constructor
-                                                                featureQueryName));
+                                                               (httpClientUtil, describeFeatureTypeUri, featureQueryName));
 
         /* Namespaces for XPath queries */
         describeFeatureTypeQueryManager.AddNamespace(_textResources.NSSCHEMAPREFIX, _textResources.NSSCHEMA);
