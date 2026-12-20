@@ -4,6 +4,9 @@ namespace Mapsui.Manipulations;
 
 public class ManipulationTracker
 {
+    // Half the distance between the pointers, in screen pixels. An emulated pointer is at the finger position
+    // up to sub-pixel rounding, while two fingertips can never get this close.
+    private const double _minRadius = 0.25;
     private double _totalRotationChange; // We need this to calculate snapping
     private ManipulationState? _manipulationState;
     private ManipulationState? _previousManipulationState;
@@ -44,6 +47,13 @@ public class ManipulationTracker
 
         var (centerX, centerY) = GetCenter(positions);
         var radius = Distance(centerX, centerY, positions[0].X, positions[0].Y);
+
+        // Pointers on (almost) the same spot have no meaningful scale or rotation. Dividing by such a radius
+        // gives a NaN or infinite scale factor that leaves the viewport NaN, so the map stays blank. This happens
+        // when the OS adds an emulated pointer at the finger position, as on a touch long-press (issue #2396).
+        if (radius < _minRadius)
+            return new ManipulationState(new ScreenPosition(centerX, centerY), null, null, positions.Length);
+
         var angle = Math.Atan2(positions[1].Y - positions[0].Y, positions[1].X - positions[0].X) * 180.0 / Math.PI;
 
         return new ManipulationState(new ScreenPosition(centerX, centerY), radius, angle, positions.Length);
