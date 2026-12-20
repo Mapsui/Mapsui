@@ -41,7 +41,7 @@ Each operation raises a single change notification. `Modify` exists so a batch o
 
 Layers are drawn in the order they appear in the collection: the **first layer is drawn first** and ends up at the **bottom**, the **last layer is drawn last** and ends up at the **top**. A typical map therefore puts the background tile layer first and overlays after it.
 
-To change the order at runtime, use the move methods:
+To change the order at runtime, use the move methods. They move a layer within its own group; see [Layer groups](#layer-groups) below:
 
 ```csharp
 map.Layers.MoveToTop(layer);
@@ -66,9 +66,9 @@ Every layer exposes a few properties that control whether and how it is drawn:
 
 Groups let you keep background tiles, vector content and interactive layers (selection, location, drawing) in separate bands, so a newly added layer can't accidentally end up on top of, say, your selection layer.
 
-`LayerCollection` supports this with an integer **group**. Every `Add`, `Insert`, `Get`, `Clear` and `GetLayers` method accepts an optional `group` parameter (default `0`). Groups are drawn in numeric order — lower first, higher last. Within a group, layers follow the insertion/index order described under [Rendering order](#rendering-order).
+`LayerCollection` supports this with an integer **group**. `Add`, `AddOnTop`, `AddOnBottom`, `Insert`, `Get`, `GetLayers` and `Clear` accept an optional `group` parameter (default `0`). Groups are drawn in numeric order — lower first, higher last. Within a group, layers follow the insertion/index order described under [Rendering order](#rendering-order).
 
-A common convention is:
+Mapsui itself does not assign groups; every layer is in group `0` unless you say otherwise. A common convention is:
 
 | Group | Used for                                                |
 |------:|---------------------------------------------------------|
@@ -91,7 +91,38 @@ map.Layers.Add(selectionLayer, overlay);
 
 The order of the `Add` calls above does not matter — each layer ends up in the right band because of its group.
 
-One thing to watch out for once you use multiple groups: `Clear()` only removes the default group. Use `Clear(group)` for a specific group, or `ClearAllGroups()` to remove everything.
+### A group is a number, not a layer
+
+A group is only a number stored next to each layer in the collection. There is no group object:
+
+- **No nesting.** `LayerCollection` is not an `ILayer`, so you cannot add one collection to another as a group layer. All layers live in the one `map.Layers` collection.
+- **No group properties.** A group has no `Enabled`, `Opacity` or `Name` of its own. To hide a group, set `Enabled` on each of its layers:
+
+  ```csharp
+  foreach (var layer in map.Layers.GetLayers(overlay))
+      layer.Enabled = false;
+  ```
+
+- **No lookup of a layer's group.** The collection does not tell you which group a layer is in, so keep track of that in your own code, for instance with constants like the ones in the example.
+
+### Indexes and moves are per group
+
+- **Indexes count within one group.** The `index` of `Insert`, `Get` and `Move` is a position inside the group, not in the whole collection. `Get(0, overlay)` is the bottom layer of the overlay group. `Insert` and `Move` clamp an index beyond the end of the group to its end; `Get` throws.
+- **Moves stay inside the group.** `Move`, `MoveUp`, `MoveDown`, `MoveToTop` and `MoveToBottom` move a layer within the group it is in. `MoveToTop` puts it on top of its group, not on top of the whole map, and a move never takes a layer into another group.
+- **To change a layer's group**, remove it and add it again with the new group:
+
+  ```csharp
+  map.Layers.Remove(layer);
+  map.Layers.Add(layer, overlay);
+  ```
+
+  Note that removing a layer aborts its fetch and clears its cache, so it fetches its data again once it is back.
+
+### Which methods look at all groups
+
+- **All groups:** enumerating `map.Layers` (with `foreach` or LINQ) returns the layers of all groups in drawing order, and so does `GetLayersOfAllGroups()`. `Count`, `FindLayer` and all `Remove` methods also work across all groups.
+- **One group:** `GetLayers(group)`, `Get(index, group)` and `Clear(group)` look at one group only, and the group defaults to `0`. So `Clear()` only removes the default group; use `ClearAllGroups()` to remove everything.
+- **Always group `0`:** `Modify` has no `group` parameter. The layers it adds always go into group `0`.
 
 ## Reacting to changes
 
