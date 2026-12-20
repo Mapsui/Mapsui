@@ -17,7 +17,8 @@ Submit an issue before a pull request so the problem and possible solutions can 
 
 ## How issues are handled
 
-- A new issue gets the label `needs-triage`. The maintainer goes through these regularly, checks them against the code and gives each a label, sometimes with a question or an answer.
+- A new issue gets the label `needs-triage`. The maintainer goes through these regularly, checks them against the code and labels them, sometimes with a question or an answer.
+- Every issue gets one `Issue type:` label: bug, bug in a dependency, bug in a sample, possible bug, feature, architecture or question. A `Platform:` label (the Mapsui package, such as MAUI or WPF) or an `OS:` label (such as Android or iOS) is added only when the problem happens there alone.
 - An issue labelled `awaiting reply ⌛` waits for information from you. Without an answer in 30 days it is closed; it is reopened when the information comes.
 - The milestone `6.0` holds issues that need a breaking change and wait for version 6. `Later` holds issues that are wanted but not planned for a version. `help-wanted` means a pull request is welcome.
 
