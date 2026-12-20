@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -106,7 +107,8 @@ public class Client
         public string[] Keywords;
 
         /// <summary>
-        /// Extent of this layer in latitudinal/longitudinal coordinates
+        /// Extent of this layer in longitude/latitude coordinates, from the LatLonBoundingBox (WMS 1.1.x)
+        /// or EX_GeographicBoundingBox (WMS 1.3.0). Null if the capabilities do not specify it.
         /// </summary>
         public MRect LatLonBoundingBox;
 
@@ -619,13 +621,13 @@ public class Client
                 if (xmlAttributeCollection != null)
                 {
                     var crs = (xmlAttributeCollection["CRS"] ?? xmlAttributeCollection["SRS"])?.Value;
-                    if (crs != null)
+                    // Servers publish invalid boxes, such as GeoServer's empty envelope 0,0,-1,-1.
+                    // Skip those instead of failing the whole capabilities document.
+                    if (crs != null && TryParseRect(
+                            xmlAttributeCollection["minx"]?.Value, xmlAttributeCollection["miny"]?.Value,
+                            xmlAttributeCollection["maxx"]?.Value, xmlAttributeCollection["maxy"]?.Value, out var rect))
                     {
-                        wmsServerLayer.BoundingBoxes[crs] = new MRect(
-                            double.Parse(xmlAttributeCollection["minx"]?.Value ?? "0", NumberFormatInfo.InvariantInfo),
-                            double.Parse(xmlAttributeCollection["miny"]?.Value ?? "0", NumberFormatInfo.InvariantInfo),
-                            double.Parse(xmlAttributeCollection["maxx"]?.Value ?? "0", NumberFormatInfo.InvariantInfo),
-                            double.Parse(xmlAttributeCollection["maxy"]?.Value ?? "0", NumberFormatInfo.InvariantInfo));
+                        wmsServerLayer.BoundingBoxes[crs] = rect;
                     }
                 }
             }
@@ -676,17 +678,38 @@ public class Client
             for (var i = 0; i < xnlLayers.Count; i++)
                 wmsServerLayer.ChildLayers[i] = ParseLayer(xnlLayers[i]);
         }
-        node = xmlLayer.SelectSingleNode("sm:LatLonBoundingBox", _nsmgr);
-        if (node != null && node.Attributes != null)
+        node = xmlLayer.SelectSingleNode("sm:LatLonBoundingBox", _nsmgr); // WMS 1.1.x
+        if (node?.Attributes != null)
         {
-            if (!double.TryParse(node.Attributes["minx"]?.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var minX) &
-                !double.TryParse(node.Attributes["miny"]?.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var minY) &
-                !double.TryParse(node.Attributes["maxx"]?.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var maxX) &
-                !double.TryParse(node.Attributes["maxy"]?.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var maxY))
-                throw new ArgumentException("Invalid LatLonBoundingBox on layer '" + wmsServerLayer.Name + "'");
-            wmsServerLayer.LatLonBoundingBox = new MRect(minX, minY, maxX, maxY);
+            if (TryParseRect(node.Attributes["minx"]?.Value, node.Attributes["miny"]?.Value,
+                    node.Attributes["maxx"]?.Value, node.Attributes["maxy"]?.Value, out var latLonRect))
+                wmsServerLayer.LatLonBoundingBox = latLonRect;
+        }
+        else
+        {
+            node = xmlLayer.SelectSingleNode("sm:EX_GeographicBoundingBox", _nsmgr); // WMS 1.3.0
+            if (node != null && TryParseRect(
+                    node.SelectSingleNode("sm:westBoundLongitude", _nsmgr)?.InnerText,
+                    node.SelectSingleNode("sm:southBoundLatitude", _nsmgr)?.InnerText,
+                    node.SelectSingleNode("sm:eastBoundLongitude", _nsmgr)?.InnerText,
+                    node.SelectSingleNode("sm:northBoundLatitude", _nsmgr)?.InnerText, out var geographicRect))
+                wmsServerLayer.LatLonBoundingBox = geographicRect;
         }
         return wmsServerLayer;
+    }
+
+    private static bool TryParseRect(string? minX, string? minY, string? maxX, string? maxY, [NotNullWhen(true)] out MRect? rect)
+    {
+        rect = null;
+        if (!double.TryParse(minX, NumberStyles.Float, CultureInfo.InvariantCulture, out var x1) ||
+            !double.TryParse(minY, NumberStyles.Float, CultureInfo.InvariantCulture, out var y1) ||
+            !double.TryParse(maxX, NumberStyles.Float, CultureInfo.InvariantCulture, out var x2) ||
+            !double.TryParse(maxY, NumberStyles.Float, CultureInfo.InvariantCulture, out var y2))
+            return false;
+        if (x1 > x2 || y1 > y2)
+            return false;
+        rect = new MRect(x1, y1, x2, y2);
+        return true;
     }
 
     private string[] ParseCrsNode(XmlNode xmlLayer)
