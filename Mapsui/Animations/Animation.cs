@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Mapsui.Animations;
 
@@ -93,41 +92,44 @@ public static class Animation
     {
         var ticks = DateTime.Now.Ticks;
 
-        AnimationEntry<T>[] entriesArray;
+        // Copy by enumerating instead of ToArray. For an ICollection ToArray reads Count and then calls CopyTo,
+        // and when another thread removes an entry in between, as the MapView's MyLocationLayer does from a
+        // location update, the array ends with null slots (issue #3258).
+        var snapshot = new List<AnimationEntry<T>>();
+        foreach (var entry in entries)
+            snapshot.Add(entry);
 
-        entriesArray = entries.ToArray();
-
-        if (entriesArray.Length == 0)
+        if (snapshot.Count == 0)
             return new AnimationResult<T>(target, false);
 
         var isRunning = false;
 
-        for (var i = 0; i < entriesArray.Length; i++)
+        for (var i = 0; i < snapshot.Count; i++)
         {
-            if (ticks > entriesArray[i].EndTicks)
+            if (ticks > snapshot[i].EndTicks)
             {
                 // Animation is at the end of duration
-                if (!entriesArray[i].Repeat)
+                if (!snapshot[i].Repeat)
                 {
                     // Animation shouldn't be repeated, so remove it
-                    target = Stop(target, entriesArray[i], true).State;
+                    target = Stop(target, snapshot[i], true).State;
                     continue;
                 }
 
                 // Set new values for repeating this animation
-                entriesArray[i].StartTicks = entriesArray[i].EndTicks;
-                entriesArray[i].EndTicks = entriesArray[i].StartTicks + entriesArray[i].DurationTicks;
+                snapshot[i].StartTicks = snapshot[i].EndTicks;
+                snapshot[i].EndTicks = snapshot[i].StartTicks + snapshot[i].DurationTicks;
             }
 
-            var value = (ticks - entriesArray[i].StartTicks) / (double)entriesArray[i].DurationTicks;
+            var value = (ticks - snapshot[i].StartTicks) / (double)snapshot[i].DurationTicks;
 
-            if (value < entriesArray[i].AnimationStart || value > entriesArray[i].AnimationEnd)
+            if (value < snapshot[i].AnimationStart || value > snapshot[i].AnimationEnd)
             {
                 // Nothing to do before the animation starts or after animation ended
                 continue;
             }
 
-            var result = entriesArray[i].Tick(target, value);
+            var result = snapshot[i].Tick(target, value);
             isRunning |= result.IsRunning;
             target = result.State;
         }
