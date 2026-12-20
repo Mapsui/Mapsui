@@ -29,6 +29,44 @@ When the setting is null, which is the default, every provider creates its own c
 - **A client passed to a `TileLayer` constructor takes precedence** over this setting.
 - **Persistent caches of the providers are still consulted first.**
 
+## Example: behind a proxy
+
+When the map stays empty on a machine behind a proxy, give the handler of your client the proxy, and the credentials if the proxy asks for them:
+
+```csharp
+using System.Net;
+using System.Net.Http;
+
+var handler = new HttpClientHandler
+{
+    Proxy = new WebProxy("http://proxy.example.com:8080")
+    {
+        // The Windows account of the user. Use a NetworkCredential for a separate proxy account.
+        Credentials = CredentialCache.DefaultCredentials,
+    },
+    UseProxy = true,
+};
+
+var httpClient = new HttpClient(handler);
+httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("MyApp/1.0 (https://example.com/contact)");
+Mapsui.Fetcher.HttpClientSettings.HttpClient = httpClient;
+```
+
+Without a supplied client, which includes Mapsui versions before 5.4, the clients that Mapsui and BruTile create use the default proxy of .NET: the system proxy on Windows, or the `HTTPS_PROXY` and `HTTP_PROXY` environment variables. That default sends no credentials. Set it once at startup, before you create layers:
+
+```csharp
+// Keep the system proxy and send the user's credentials to it.
+HttpClient.DefaultProxy.Credentials = CredentialCache.DefaultCredentials;
+
+// Or use another proxy.
+HttpClient.DefaultProxy = new WebProxy("http://proxy.example.com:8080")
+{
+    Credentials = CredentialCache.DefaultCredentials,
+};
+```
+
+`HttpClient.DefaultProxy` changes the proxy for every `HttpClient` in your app that does not set its own.
+
 ## Example: a caching handler
 
 A `DelegatingHandler` sees every request Mapsui sends. This one keeps responses of GET requests in memory:
