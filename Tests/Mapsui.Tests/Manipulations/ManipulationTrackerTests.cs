@@ -47,4 +47,44 @@ public class ManipulationTrackerTests
             });
         }
     }
+
+    [Test]
+    public void PointersOnTheSameSpotOnlyPan()
+    {
+        // Arrange
+        // A touch long-press that the OS turns into an extra pointer at the finger position (issue #2396).
+        var manipulationTracker = new ManipulationTracker();
+        var manipulations = new List<Manipulation>();
+        manipulationTracker.Restart([new(50, 50), new(50, 50)]);
+
+        // Act
+        manipulationTracker.Manipulate([new(51, 50), new(51, 50)], manipulations.Add);
+        manipulationTracker.Manipulate([new(52, 50), new(51, 50)], manipulations.Add);
+
+        // Assert
+        Assert.That(manipulations, Is.EqualTo(new List<Manipulation> {
+            new(new ScreenPosition(51, 50), new ScreenPosition(50, 50), 1, 0, 0),
+            new(new ScreenPosition(51.5, 50), new ScreenPosition(51, 50), 1, 0, 0) }));
+    }
+
+    [Test]
+    public void PointersOnTheSameSpotKeepTheViewportValid()
+    {
+        // Arrange
+        using var map = new Map();
+        map.Navigator.SetSize(100, 100);
+        map.Navigator.CenterOnAndZoomTo(new MPoint(0, 0), 1000);
+        var manipulationTracker = new ManipulationTracker();
+        manipulationTracker.Restart([new(50, 50), new(50, 50)]);
+
+        // Act
+        manipulationTracker.Manipulate([new(51, 50), new(51, 50)], map.Navigator.Manipulate);
+        manipulationTracker.Manipulate([new(60, 50), new(40, 50)], map.Navigator.Manipulate);
+
+        // Assert
+        var viewport = map.Navigator.Viewport;
+        Assert.That(viewport.Resolution, Is.EqualTo(1000));
+        Assert.That(double.IsFinite(viewport.CenterX) && double.IsFinite(viewport.CenterY), Is.True);
+        Assert.That(viewport.Rotation, Is.EqualTo(0));
+    }
 }
