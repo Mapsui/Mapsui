@@ -24,3 +24,14 @@ Some label-related samples currently live in the `Tests` category. They should b
 - Images don't have this problem: a missing image simply produces no cache entry. When it loads, a correct entry is created fresh. No "wrong entry" to clear.
 
 The event is correct and documented, but a **generation counter** (`FontSourceCache.FontGeneration`, incremented on each load) would be slightly cleaner: store `_lastFontGeneration` on `RenderService` and check before each render instead of subscribing to an event. This removes event subscription concerns and makes the relationship explicit in the render path. Not a breaking change, but worth revisiting when tidying the rendering pipeline.
+
+## WFS: read all attributes by default
+
+In 5.x, `WFSProvider` only reads the properties listed in `Labels` into a feature's fields. With `Labels` empty, a feature has a geometry and nothing else, even though the server sent every property ([discussion #3025](https://github.com/Mapsui/Mapsui/discussions/3025)). 5.x adds the opt-in `WFSProvider.ReadAllAttributes`, which requests and stores every property from `DescribeFeatureType` plus the feature id as `gml_id`.
+
+For v6 (breaking: existing apps get more fields in `feature.Fields`, and large layers use more memory):
+
+- Make reading all properties the default.
+- Rename `Labels` to say what it does now, for example `PropertyNames`: the properties to request when not all are wanted. Mark the old name `[Obsolete]` with the replacement in the message.
+- Decide whether `ReadAllAttributes` stays as a way to turn it off or is removed.
+- Mention it in `docs/general/markdown/v6.0-upgrade-guide.md`.
