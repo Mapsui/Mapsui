@@ -19,7 +19,7 @@ Most applications should start with their framework's default. GPU drawing can h
 
 | UI framework | Default and available selection |
 |---|---|
-| MAUI | `MapControl.Backend = RenderBackend.Gpu`; `Software` is available on every platform. Android also offers `AndroidSurfaceView`. |
+| MAUI | `MapControl.Backend = RenderBackend.Gpu`; `Software` is available on every OS. Android also offers `AndroidSurfaceView`. |
 | Native Android | Instance `RenderMode = SkiaRenderMode.Hardware`, using `SKGLSurfaceView`; choose `SkiaRenderMode.Software` for CPU drawing. |
 | Native iOS | `MapControl.UseGPU = true`, using Metal; `false` uses a canvas view. |
 | Blazor | `MapControl.UseGPU = true`; `false` selects software drawing. |

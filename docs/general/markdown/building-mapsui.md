@@ -27,7 +27,7 @@ Most work needs only the core libraries and the tests. They need the .NET SDK an
 
 - Build or test one project directly, for example `dotnet test Tests/Mapsui.Tests`. This also builds the projects it references.
 - `Mapsui.Tests.slnf` contains the core libraries and all test projects. One of them, `Mapsui.UI.Maui.Tests`, targets Windows and needs the MAUI workload.
-- The other solution filters (`Mapsui.*.slnf` in the repository root) each cover one platform, for example `Mapsui.Wpf.slnf` or `Mapsui.Avalonia.slnf`.
+- The other solution filters (`Mapsui.*.slnf` in the repository root) each cover one UI framework, for example `Mapsui.Wpf.slnf` or `Mapsui.Avalonia.slnf`.
 - `Mapsui.slnx` contains everything. It builds only on a Windows machine with all workloads installed.
 
 ## Where the required setup is defined

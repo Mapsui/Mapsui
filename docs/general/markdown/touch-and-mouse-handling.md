@@ -24,7 +24,7 @@ The names were taken from Uno/WinUI and Avalonia. Perhaps we will need other poi
 
 ## Testing touch and mouse handling
 
-Testing is hard. In v5 we support ten different UI frameworks and a single framework can run on different devices/platforms, like Windows, Mac, Linux, Android, iOS and WASM. With hard work you could test those once, but we are continuously making changes, and it is impossible to test all those UI frameworks on every change. You could help us by testing your own favorite UI framework. Below is a checklist we used on some occasions. We are open to suggestions to expand the list:
+Testing is hard. In v5 we support ten different UI frameworks and a single framework can run on different devices and operating systems, like Windows, Mac, Linux, Android, iOS and WASM. With hard work you could test those once, but we are continuously making changes, and it is impossible to test all those UI frameworks on every change. You could help us by testing your own favorite UI framework. Below is a checklist we used on some occasions. We are open to suggestions to expand the list:
 
 ### Touch test checklist for our samples:
 - [ ] In Widgets|Button: Tap on 'Tap me' button goes up by one.

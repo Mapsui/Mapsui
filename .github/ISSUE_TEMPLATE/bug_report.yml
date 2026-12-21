@@ -11,9 +11,9 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: platform
+    id: ui-framework
     attributes:
-      label: Mapsui platform
+      label: UI framework
       description: Where did you see the bug? Select all that apply.
       multiple: true
       options:
@@ -56,4 +56,4 @@ body:
     id: context
     attributes:
       label: Additional context
-      description: Screenshots, stack traces, platforms on which it does work, anything else that may help.
+      description: Screenshots, stack traces, UI frameworks or operating systems on which it does work, anything else that may help.

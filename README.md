@@ -5,7 +5,7 @@ Mapsui is a map component for apps built with: MAUI, Avalonia, [Uno Platform](ht
 Below is a table with the NuGet packages for all the supported UI frameworks. The rightmost column has a link to the quickstart.
 
 ## Samples
-After going through the quickstart you should look into the samples. All samples work the same on all platforms. You can view online samples presented in Blazor [here](https://mapsui.com/v5/samples/). 
+After going through the quickstart you should look into the samples. All samples work the same on all UI frameworks. You can view online samples presented in Blazor [here](https://mapsui.com/v5/samples/). 
 
 ## Documentation
 The documentation can be found at [mapsui.com/v5/](https://mapsui.com/v5/).
@@ -48,7 +48,7 @@ The documentation can be found at [mapsui.com/v5/](https://mapsui.com/v5/).
 
 ## Build Status
 
-| platform | status |
+| build | status |
 | --- |:---:|
 | Build code | [![Build status](https://github.com/mapsui/mapsui/actions/workflows/dotnet.yml/badge.svg)](https://github.com/Mapsui/Mapsui/actions/workflows/dotnet.yml?query=branch%3Amaster) |
 | Build docs | [![Build status](https://github.com/mapsui/mapsui/actions/workflows/dotnet-docs.yml/badge.svg)](https://github.com/Mapsui/Mapsui/actions/workflows/dotnet-docs.yml?query=branch%3Amaster) |
@@ -59,7 +59,7 @@ The documentation can be found at [mapsui.com/v5/](https://mapsui.com/v5/).
 - Follow us on [BlueSky](https://bsky.app/profile/mapsui.bsky.social).
 
 ## How can I help as a user
-- Write clear issues. Mention the Mapsui version and which platform you use.
+- Write clear issues. Mention the Mapsui version and which UI framework and operating system you use.
 - Use screenshots and capture gif animations for issues that are hard to explain.
 - Create minimal reproducible samples if possible. This speeds up fixing the issue a lot.
 - Make yourself heard. We need to know what you are struggling with. Sure, you need to be respectful but don't be too modest.

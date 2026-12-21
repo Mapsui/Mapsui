@@ -61,7 +61,7 @@ Use `feat:`, not `feature:`.
 
 Mark a breaking change with `!` after the prefix, for example `update!: Compile against SkiaSharp 4` or `feat!: Make MapControl non-disposable`. A change is breaking when existing user code can stop compiling or behave differently, including a required major dependency update. The label stays the same. The merge commit keeps the PR title, so the mark is readable from git history; the status skill uses it to decide what kind of release comes next.
 
-Add `☢️ Experimental` only when users must opt into an experimental package or mode.
+Add `☢️ Experimental` next to the type label when the change touches only the experimental packages: the `Mapsui.Experimental*` projects and the tests, samples and docs that belong to them. The label tells users of the stable packages that the change does not affect them. A change that also touches a stable package does not get it.
 
 ## Create a normal PR
 

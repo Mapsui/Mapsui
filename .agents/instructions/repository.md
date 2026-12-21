@@ -39,6 +39,12 @@ Mapsui prefers a **compact code style**. The repository uses `.editorconfig` to 
 
 Run `dotnet format` to apply these rules automatically.
 
+## Wording: UI framework and OS
+- **UI framework** is one of the ten that Mapsui has a package for: MAUI, Avalonia, WPF, WinUI, Uno, Blazor, Eto, WinForms, .NET for Android and .NET for iOS.
+- **OS** (operating system) is where the app runs: Windows, Android, iOS, macOS, Linux or the browser.
+- Do not use a bare "platform" for either: it has meant both, and it is part of the name Uno Platform. This holds for docs, comments, labels, issue forms and new identifiers. Existing public identifiers are not renamed for it.
+- "Cross-platform", product names, and the SDKs and workloads needed to build are not affected.
+
 ## Comments
 - **Explain why, not what** — comments should capture the reasoning behind code, not describe what the code does (which is visible from reading it).
 - Focus on historical context, edge cases, performance considerations, or workarounds that aren't obvious from the code itself.
