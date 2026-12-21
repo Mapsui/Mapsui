@@ -1,11 +1,22 @@
 ---
 title: Generic HTTP caching for samples and tests (5.x)
-status: in progress
+status: done
 date: 2026-12-18
-pull-requests: https://github.com/Mapsui/Mapsui/pull/3462 (stopgap exclusion of the WFS samples, separate work), https://github.com/Mapsui/Mapsui/pull/3468, https://github.com/Mapsui/Mapsui/pull/3470
+pull-requests: https://github.com/Mapsui/Mapsui/pull/3462 (stopgap exclusion of the WFS samples, separate work), https://github.com/Mapsui/Mapsui/pull/3468, https://github.com/Mapsui/Mapsui/pull/3470, https://github.com/Mapsui/Mapsui/pull/3471, https://github.com/Mapsui/Mapsui/pull/3472
 ---
 
 # Generic HTTP caching for samples and tests
+
+## Outcome
+
+Done on 21 December 2026. Both 5.x stages are merged: the network guard and per-sample time limit (#3468), the app-supplied `HttpClient` (#3470), the sqlite URL cache keyed on URL and post data (#3471), and the plain-file recordings that replaced `CacheHelper` and the sample `DefaultCache` statics (#3472). The decision is recorded in `docs/decisions/0004-one-http-seam-and-recorded-tests.md`, and the rule in *No network in tests* in the architecture principles.
+
+Left over, none of which keeps this plan open:
+
+- Reducing `[Retry(5)]` on the regression tests (stage 1, step 8) waits for a record of how often the retries are used: see [Keeping a record of what happens in test runs](../todo/test-run-observations-direction.md).
+- How to record responses is documented on the rendering test page only, not elsewhere in `docs/` (stage 1, step 7).
+- BruTile 6.0.0 `KnownTileSources.Create` ignores `persistentCache` for the Bing sources. Mapsui no longer depends on it, but it is not yet reported to BruTile.
+- The breaking part is [HTTP client injection in version 6](../todo/http-client-injection-v6.md), still proposed.
 
 ## Summary
 
@@ -20,7 +31,7 @@ One HTTP seam in the library, and a record/replay handler in the tests. Two step
 
 1. **Now, tests only (5.x, no library change):** a network guard in the test project. Any request that is not served from a cache fails within milliseconds with the host name in the test failure. This alone would have turned the CI outage into one clear failing test in September 2025.
 2. **5.x, additive library change (not breaking):** one public setting where the app hands Mapsui the `HttpClient` to use for everything. Mapsui calls it and never disposes it. The tests inject a client with a record/replay handler. The per-sample `DefaultCache` statics and `CacheHelper` disappear from samples and tests.
-3. **Version 6 (breaking), see [HTTP client injection in version 6](http-client-injection-v6.md):** the per-provider `IUrlPersistentCache` parameters and `DefaultCache` statics become compile errors with a message that names the replacement. Providers take an injected `HttpClient`. Caching for apps becomes one `DelegatingHandler`.
+3. **Version 6 (breaking), see [HTTP client injection in version 6](../todo/http-client-injection-v6.md):** the per-provider `IUrlPersistentCache` parameters and `DefaultCache` statics become compile errors with a message that names the replacement. Providers take an injected `HttpClient`. Caching for apps becomes one `DelegatingHandler`.
 
 Why this and not the alternatives: all HTTP in the library, including the BruTile tile fetches, already goes through an `HttpClient` that Mapsui code creates (see the table below). So one seam covers everything, and it can be added without breaking anything.
 
@@ -171,7 +182,7 @@ Done, in one pull request together with this plan and the version 6 plan:
 - Step 6 done.
 - Recording into the sqlite files grew the Git history by about 0.9 MB, measured.
 
-Still open: step 7 for `docs/` beyond the rendering test page, and step 8. Step 8 waits for a record of how often the retries are used; see [Keeping a record of what happens in test runs](test-run-observations-direction.md).
+Still open: step 7 for `docs/` beyond the rendering test page, and step 8. Step 8 waits for a record of how often the retries are used; see [Keeping a record of what happens in test runs](../todo/test-run-observations-direction.md).
 
 Step 4 done on 19 December 2026: the regression test fails when the sample logs an error, any error and not only a fetch error. The full suite logged none, apart from the one `LoggingWidgetSample` logs on purpose.
 
@@ -200,7 +211,7 @@ Not breaking: new public API only, default behaviour unchanged.
 
 ### After that: version 6
 
-The breaking part is a plan of its own: [HTTP client injection in version 6](http-client-injection-v6.md). This plan is done when stage 2 is released in 5.x.
+The breaking part is a plan of its own: [HTTP client injection in version 6](../todo/http-client-injection-v6.md).
 
 ## Risks and limits
 

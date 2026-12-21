@@ -16,7 +16,7 @@ date: 2026-12-18
 
 ## Depends on
 
-[Generic HTTP caching for samples and tests (5.x)](generic-http-caching-for-samples-and-tests.md). That plan holds the analysis (every HTTP request path, where today's caching falls short) and delivers in 5.x:
+[Generic HTTP caching for samples and tests (5.x)](../done/generic-http-caching-for-samples-and-tests.md). That plan holds the analysis (every HTTP request path, where today's caching falls short) and delivers in 5.x:
 
 - A public static setting where the app hands Mapsui an `HttpClient`.
 - Record/replay of all HTTP in the rendering regression tests, so the changes below can be made with the tests as a safety net.
