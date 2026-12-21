@@ -41,4 +41,4 @@ Print one line per retry in the regression test, with the sample name and the at
 
 ## Related
 
-- [Generic HTTP caching for samples and tests](generic-http-caching-for-samples-and-tests.md): its step "reduce `[Retry(5)]`" waits for this record.
+- [Generic HTTP caching for samples and tests](../done/generic-http-caching-for-samples-and-tests.md): its step "reduce `[Retry(5)]`" waits for this record.
