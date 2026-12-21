@@ -50,7 +50,7 @@ Use an imperative title under approximately 72 characters:
 | `feat:` | `PR type: 🚀 Feature` | User-facing features |
 | `refactor:` | `PR type: ♻️ Refactor` | Internal restructuring without behavior changes |
 | `update:` | `PR type: 📦 Update` | Dependency or SDK updates |
-| `perf:` | `PR type:⚡Performance` | Measurable performance improvements |
+| `perf:` | `PR type: ⚡ Performance` | Measurable performance improvements |
 | `chore:` | `PR type: 🛠️ Chore` | Internal maintenance |
 | `ci:` | `PR type: ⚙️ Infrastructure` | CI and infrastructure changes |
 | `sample:` | `PR type: 🧪 Sample` | Sample changes |
