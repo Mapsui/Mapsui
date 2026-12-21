@@ -14,6 +14,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Mapsui.Tiling.Provider;
@@ -28,6 +29,11 @@ public class RasterizingTileSource : ILocalTileSource, ILayerFeatureInfo
     private readonly Attribution _attribution;
     private readonly IProjection? _projection;
     private ProjectedDataSource? _projectedDataSource;
+    // Counts the data changes. Zero means no change yet, so every tile in the persistent cache is current.
+    private int _dataVersion;
+    // The data version each tile was rendered with since the last change. Tiles that are not in here
+    // were rendered from older data, possibly in an earlier run of the app, and must be rendered again.
+    private readonly ConcurrentDictionary<TileIndex, int> _tileDataVersions = new();
     private readonly RenderFormat _renderFormat;
     private readonly ConcurrentDictionary<TileIndex, double> _searchSizeCache = new();
     private readonly IMapRenderer _defaultRenderer = DefaultRendererFactory.GetRenderer();
@@ -60,7 +66,9 @@ public class RasterizingTileSource : ILocalTileSource, ILayerFeatureInfo
             return null;
 
         var index = tileInfo.Index;
-        var result = PersistentCache.Find(index);
+        var dataVersion = Volatile.Read(ref _dataVersion);
+        var isCurrent = IsCurrentInPersistentCache(index, dataVersion);
+        var result = isCurrent ? PersistentCache.Find(index) : null;
         if (result == null)
         {
             (MSection section, ILayer renderLayer) = await CreateRenderLayerAsync(tileInfo, _defaultRenderer, _renderService);
@@ -69,11 +77,31 @@ public class RasterizingTileSource : ILocalTileSource, ILayerFeatureInfo
             _ = await _renderService.ImageSourceCache.FetchAllImageDataAsync(Image.SourceToSourceId);
             using var stream = _defaultRenderer.RenderToBitmapStream(ToViewport(section), [renderLayer], _renderService, pixelDensity: _pixelDensity, renderFormat: _renderFormat);
             result = stream?.ToArray();
-            PersistentCache?.Add(index, result ?? []);
+            // Remove the outdated tile first, because a cache may keep an existing tile instead of
+            // overwriting it. Only when there is one: BruTile's NullCache throws on Remove.
+            if (!isCurrent && PersistentCache.Find(index) is not null)
+                PersistentCache.Remove(index);
+            PersistentCache.Add(index, result ?? []);
+            // A tile that started rendering before a data change is stored with the old version,
+            // so it is rendered again on the next request.
+            _tileDataVersions[index] = dataVersion;
         }
 
         return result;
     }
+
+    /// <summary>
+    /// Marks every tile in the <see cref="PersistentCache"/> as outdated, so it is rendered again
+    /// from the current data the next time it is requested. Call this when the data of the layer changed.
+    /// </summary>
+    internal void InvalidatePersistentCache()
+    {
+        Interlocked.Increment(ref _dataVersion);
+        _tileDataVersions.Clear();
+    }
+
+    private bool IsCurrentInPersistentCache(TileIndex index, int dataVersion)
+        => dataVersion == 0 || (_tileDataVersions.TryGetValue(index, out var tileVersion) && tileVersion == dataVersion);
 
     private async Task<(MSection section, ILayer RenderLayer)> CreateRenderLayerAsync(TileInfo tileInfo, IMapRenderer renderer, RenderService renderService)
     {
