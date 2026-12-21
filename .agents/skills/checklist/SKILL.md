@@ -124,7 +124,8 @@ Suggest workflow improvements only, not follow-up work on the feature itself. Wh
 
 - Always include a `## Process improvements` section in the report, so the user can see the look-back happened. Put it before any closing sections the user's own instructions ask for. When there are suggestions, give one bullet each: the friction you hit, then the change that would prevent it and where it goes.
 - When nothing is worth suggesting, the section is one line saying so. Do not drop the section: an absent section cannot be told apart from a skipped look-back.
-- Do not implement the suggestions in the current change, not even a one-line addition to this skill or the docs. They are done in a follow-up pull request once the user agrees; ask which to take up. What the user's agreement permits is set by *Git and GitHub actions* in `AGENTS.md`.
+- Do not implement the suggestions before the user agrees, not even a one-line addition to this skill or the docs; ask which to take up. What the user's agreement permits is set by *Git and GitHub actions* in `AGENTS.md`.
+- Agreed improvements that belong to the topic of the current change go into its pull request, as separate commits, as long as that pull request is open. Use a separate pull request when the change is already merged, or when the improvement has nothing to do with its topic. The maintainer prefers one somewhat larger pull request per topic over several small ones; when it is not clear where an improvement belongs, say where you intend to put it and carry on.
 
 ## Agent pitfalls
 
@@ -134,3 +135,4 @@ This list holds only the traps of agent tooling. New ones are added through *Pro
 
 - **Multi-line scripted edits.** A large Python or shell payload inside a bash heredoc can fail on quoting. Write the script to the scratchpad directory and run it from there.
 - **Line endings.** Files written by agent tools or scripts on Windows often get CRLF, while the repository requires LF. Normalize new files to LF before running the formatting check, and say in the report when `ENDOFLINE` reports come from files you did not touch.
+- **Encoding.** A script that rewrites a file can add or drop its byte order mark, which shows up as a changed first line in the diff. Some files here start with one and some do not. Read and write the bytes, keep the mark as it was, and look at `git diff --stat` after a scripted edit.

@@ -24,6 +24,14 @@
                 }
             </InputSelect>
         </div>
+        <div class="control-group">
+            <input id="continuousWheelZoom" type="checkbox" @bind="UseContinuousMouseWheelZoom" />
+            <label for="continuousWheelZoom">Continuous wheel zoom</label>
+        </div>
+        <div class="control-group">
+            <label>Resolution:</label>
+            <span id="resolution">@_resolution</span>
+        </div>
     </div>
 </div>
 

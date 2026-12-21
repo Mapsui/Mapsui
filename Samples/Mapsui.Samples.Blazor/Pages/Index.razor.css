@@ -32,6 +32,16 @@
     margin: 0;
 }
 
+.control-group input[type="checkbox"] {
+    margin: 0;
+}
+
+#resolution {
+    font-size: 0.9rem;
+    color: #495057;
+    font-variant-numeric: tabular-nums;
+}
+
 .form-select {
     min-width: 180px;
     padding: 0.5rem 0.75rem;
