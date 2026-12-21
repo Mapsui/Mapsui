@@ -55,7 +55,7 @@ Read requests sensibly, not rigidly:
 
 - One request can grant several actions: "commit and open a PR" allows both.
 - A few requests include the routine steps they need, and only these:
-  - "commit" on the default branch includes creating a branch first;
+  - "commit" on the default branch, or on a branch whose pull request is already merged, includes creating a new branch from the freshly fetched default branch first;
   - "open a PR" includes creating a branch from the default branch and a normal push;
   - a request to change an open pull request ("add it to the PR", "fix the review comments on #123") includes committing to its branch and a normal push. If you are not on that branch, ask before switching.
 - Implied steps are never destructive. Rebasing, amending pushed commits, force pushing, discarding work, deleting branches, and merging always need their own permission, also when a push is rejected or a merge is blocked: stop and report.

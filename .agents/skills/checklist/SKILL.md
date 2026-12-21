@@ -133,4 +133,5 @@ Build environment problems that developers hit too (SDK version, missing workloa
 This list holds only the traps of agent tooling. New ones are added through *Process improvements*.
 
 - **Multi-line scripted edits.** A large Python or shell payload inside a bash heredoc can fail on quoting. Write the script to the scratchpad directory and run it from there.
+- **Non-ASCII text in Python on Windows.** Label names, issue titles and comments contain emoji, and Python on Windows writes to the console as cp1252, so printing them fails with `UnicodeEncodeError`. Run Python with `-X utf8`; `PYTHONIOENCODING` is ignored under `-I`.
 - **Line endings.** Files written by agent tools or scripts on Windows often get CRLF, while the repository requires LF. Normalize new files to LF before running the formatting check, and say in the report when `ENDOFLINE` reports come from files you did not touch.
