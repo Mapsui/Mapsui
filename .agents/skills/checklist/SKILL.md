@@ -134,3 +134,4 @@ This list holds only the traps of agent tooling. New ones are added through *Pro
 
 - **Multi-line scripted edits.** A large Python or shell payload inside a bash heredoc can fail on quoting. Write the script to the scratchpad directory and run it from there.
 - **Line endings.** Files written by agent tools or scripts on Windows often get CRLF, while the repository requires LF. Normalize new files to LF before running the formatting check, and say in the report when `ENDOFLINE` reports come from files you did not touch.
+- **Encoding.** A script that rewrites a file can add or drop its byte order mark, which shows up as a changed first line in the diff. Some files here start with one and some do not. Read and write the bytes, keep the mark as it was, and look at `git diff --stat` after a scripted edit.
