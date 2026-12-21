@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Mapsui.Extensions;
 using Mapsui.Samples.Common;
 using Mapsui.Samples.Common.Extensions;
@@ -20,6 +21,9 @@ public sealed partial class Index : IDisposable
     private string? _nameId;
     private bool _render;
     private bool _suppressHash;
+    private bool _useContinuousMouseWheelZoom = true;
+    private Navigator? _navigator; // The navigator whose resolution is shown.
+    private string _resolution = "";
     public List<string> SampleNames { get; set; } = [];
     public List<ISampleBase> MapSamples { get; set; } = [];
     public List<string> SampleCategories { get; set; } = [];
@@ -66,6 +70,19 @@ public sealed partial class Index : IDisposable
         }
     }
 
+    /// <summary>
+    /// The wheel zoom mode can be switched in the page, so both modes can be tried without changing code.
+    /// </summary>
+    public bool UseContinuousMouseWheelZoom
+    {
+        get => _useContinuousMouseWheelZoom;
+        set
+        {
+            _useContinuousMouseWheelZoom = value;
+            ConnectToNavigator();
+        }
+    }
+
     [Parameter] public string? Title { get; set; }
 
     protected override void OnInitialized()
@@ -83,6 +100,8 @@ public sealed partial class Index : IDisposable
     public void Dispose()
     {
         Nav.LocationChanged -= OnLocationChanged;
+        if (_navigator != null)
+            _navigator.ViewportChanged -= OnViewportChanged;
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -119,11 +138,8 @@ public sealed partial class Index : IDisposable
         {
             _render = false;
             FillMap();
-            if (_mapControl != null)
-            {
-                // Enabled to try experimental renderer: _mapControl.SetMapRenderer(new Mapsui.Experimental.Rendering.Skia.MapRenderer());
-                _mapControl.Map.Navigator.MouseWheelAnimation.UseContinuousMouseWheelZoom = true;
-            }
+            // Enable to try experimental renderer: _mapControl?.SetMapRenderer(new Mapsui.Experimental.Rendering.Skia.MapRenderer());
+            ConnectToNavigator();
         }
     }
 
@@ -248,9 +264,42 @@ public sealed partial class Index : IDisposable
                 var sample = SampleBase;
                 Title = sample.Name;
                 await sample.SetupAsync(_mapControl);
+                ConnectToNavigator(); // A sample can replace the map, and with it the navigator.
                 _sourceCodeUrl = $@"./codesample.html?name={sample.GetType().Name}";
             }
         });
+    }
+
+    // Applies the wheel zoom mode of the page to the current map and shows its resolution in the page. The
+    // resolution is there to see what a zoom did, by eye and in automated checks of the sample.
+    private void ConnectToNavigator()
+    {
+        if (_mapControl == null)
+            return;
+
+        var navigator = _mapControl.Map.Navigator;
+        navigator.MouseWheelAnimation.UseContinuousMouseWheelZoom = _useContinuousMouseWheelZoom;
+
+        if (!ReferenceEquals(navigator, _navigator))
+        {
+            if (_navigator != null)
+                _navigator.ViewportChanged -= OnViewportChanged;
+            _navigator = navigator;
+            _navigator.ViewportChanged += OnViewportChanged;
+        }
+
+        ShowResolution(navigator.Viewport.Resolution);
+    }
+
+    private void OnViewportChanged(object? sender, ViewportChangedEventArgs e) => ShowResolution(e.Viewport.Resolution);
+
+    private void ShowResolution(double resolution)
+    {
+        var text = resolution.ToString("0.###", CultureInfo.InvariantCulture);
+        if (text == _resolution)
+            return;
+        _resolution = text;
+        _ = InvokeAsync(StateHasChanged);
     }
 
     public ISampleBase? SampleBase { get; set; }
