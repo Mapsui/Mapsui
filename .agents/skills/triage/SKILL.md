@@ -40,7 +40,7 @@ For each issue in the first two groups, read the issue and its comments (`gh iss
 - whether the reported behaviour follows from the code on `main`, and where;
 - whether it is fixed already, in a release or only on `main`;
 - duplicates among open and closed issues (`gh issue list --state all --search "<terms>"`);
-- whether the report has what is needed: Mapsui version, platform, device, and steps or code to reproduce it.
+- whether the report has what is needed: Mapsui version, UI framework, device and OS, and steps or code to reproduce it.
 
 Do not build or run anything for a triage unless the maintainer asks; say when only running it would settle the question.
 
@@ -51,8 +51,8 @@ Do not build or run anything for a triage unless the maintainer asks; say when o
 Labels come in three groups; `docs/decisions/0007-issue-labels.md` says why. Use only the labels below. When changing a label itself, read its current colour and description first and change only what was asked.
 
 - **`Issue type:`, exactly one per issue.** `Issue type: 🐛 Bug` (something behaves wrongly and the cause is confirmed), `Issue type: ❓ Possible bug` (reported as a bug, not confirmed, also when a dependency is suspected), `Issue type: 📦 Bug in dependency` (confirmed, and the cause is in a library Mapsui uses, such as SkiaSharp), `Issue type: 🧪 Bug in sample` (confirmed, and the cause is in a sample, so apps using Mapsui are not affected; a sample that shows a library bug is a `Bug`), `Issue type: 🚀 Feature` (something is missing), `Issue type: 🏗️ Architecture` (a change to Mapsui's structure or public API that is neither a bug fix nor a new capability, such as who owns the `Map`), `Issue type: 💬 Question`. Something that behaves wrongly is a bug, something that is missing is a feature. When a possible bug is confirmed, or a question turns out to be a bug, replace the type; never add a second one.
-- **`Platform:` and `OS:`, only when the problem happens there alone.** `Platform:` is the Mapsui package: `MAUI`, `Avalonia`, `WPF`, `WinUI`, `Uno`, `Blazor`, `Eto`, `WinForms`, `.NET for Android`, `.NET for iOS`. `OS:` is where the app runs: `Windows`, `Android`, `iOS`, `macOS`, `Linux`, `Browser`. A problem on every platform gets neither; a MAUI problem seen only on iOS gets both. The device (iPad, Mac touchpad) stays in the issue text.
-- **Plain labels, as needed.** State: `needs-triage`, `awaiting reply ⌛`, `can-not-reproduce`, `help-wanted`. Stage: `design discussion`, for a feature that needs a design before work can start.
+- **`UI framework:` and `OS:`, only when the problem happens there alone.** `UI framework:` is the Mapsui package: `MAUI`, `Avalonia`, `WPF`, `WinUI`, `Uno`, `Blazor`, `Eto`, `WinForms`, `.NET for Android`, `.NET for iOS`. `OS:` is where the app runs: `Windows`, `Android`, `iOS`, `macOS`, `Linux`, `Browser`. A problem on every UI framework and OS gets neither; a MAUI problem seen only on iOS gets both. The device (iPad, Mac touchpad) stays in the issue text.
+- **Plain labels, as needed.** State: `needs-triage`, `awaiting reply ⌛`, `can-not-reproduce`. There is no label for a design that is still open: the `6.0` milestone lists what waits for version 6, and input from users is asked for in GitHub Discussions.
 
 ### Outcomes
 
@@ -66,13 +66,13 @@ One outcome per issue:
 | Bug in a dependency | `Issue type: 📦 Bug in dependency` | none | Name the dependency and its issue if there is one |
 | Needs information | the type it seems to be, and `awaiting reply ⌛` | none | Ask for exactly what is missing |
 | Cannot reproduce | `Issue type: ❓ Possible bug` and `can-not-reproduce` | none | Say what was tried; close only if the maintainer says so |
-| Feature request | `Issue type: 🚀 Feature`, and `help-wanted` when an outside contributor could do it | `6.0` if it needs a breaking change, `Later` if it is wanted, none if undecided | Optional |
-| Architecture change | `Issue type: 🏗️ Architecture`, and `design discussion` while the design is open | `6.0` if it is breaking, else `Later` | Optional |
+| Feature request | `Issue type: 🚀 Feature` | `6.0` if it needs a breaking change, `Later` if it is wanted, none if undecided | Optional |
+| Architecture change | `Issue type: 🏗️ Architecture` | `6.0` if it is breaking, else `Later` | Optional |
 | Question | `Issue type: 💬 Question` | none | Answer, with a link to the docs or a sample; close |
 | Already fixed | the type it was | none | Name the PR and the release; close as completed |
 | Duplicate | none | none | Link the other issue; close with the reason `duplicate` |
 
-Add `Platform:` and `OS:` labels to any of these when they apply.
+Add `UI framework:` and `OS:` labels to any of these when they apply.
 
 Remove `needs-triage` from every triaged issue. Leave other existing labels alone unless they are wrong.
 

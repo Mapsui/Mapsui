@@ -16,9 +16,9 @@ changelog:
     - title: "📦 Updates"
       labels:
         - "PR type: 📦 Update"
-    - title: "⚡Performance"
+    - title: "⚡ Performance"
       labels:
-        - "PR type:⚡Performance"
+        - "PR type: ⚡ Performance"
     - title: "🛠️ Chore"
       labels:
         - "PR type: 🛠️ Chore"

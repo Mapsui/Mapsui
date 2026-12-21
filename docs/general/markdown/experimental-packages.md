@@ -19,6 +19,8 @@ All development happens in the main branch, both for the stable and the experime
 - `Mapsui.Experimental.VectorTiles` – Implementation of vector tile rendering which is currently in an experimental stage.
 - `Mapsui.Experimental.Rendering.Skia` – A substantial rewrite of the rendering.
 
+Pull requests that change only these packages carry the label `☢️ Experimental` on GitHub, so you can see that a change does not affect the stable packages.
+
 ## Use Mapsui.Experimental.Rendering.Skia
 
 To use the experimental renderer you need to set it on the MapControl used in your project.

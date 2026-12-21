@@ -14,6 +14,7 @@ The Release workflow does the release; `docs/general/markdown/releasing.md` desc
 1. **Version and branch.** Run `git fetch --tags origin`. Use the version the maintainer gives. Otherwise propose one with the rules under "Work out the next release" in `.agents/skills/status/SKILL.md`. The branch is `main`, unless it is a patch release.
 2. **Check.** Run `./Scripts/CheckRelease.ps1 -Version <version> -Commit origin/<branch>` with PowerShell 7. It only reads.
    - For a pull request without a type label, propose one from the table in `.agents/skills/create-pull-request/SKILL.md`. Change labels only after the maintainer agrees.
+   - Point out pull requests that change only `Mapsui.Experimental*` projects but lack the `☢️ Experimental` label, and labelled ones that also change a stable package.
    - Point out pull requests whose title prefix does not match their category, and breaking changes (`!`) that do not fit the version.
 3. **CI.** Check the newest completed Build run on the branch: `gh run list --branch <branch> --workflow dotnet.yml --limit 5`. Report a failure before going on.
 4. **Confirm.** Show the version, the branch, the commit and the pull requests by category, and ask whether to start the release. Skip the question only when the maintainer already named this version and asked to start it.
