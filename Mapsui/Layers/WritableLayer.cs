@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mapsui.Utilities;
@@ -42,7 +42,12 @@ public class WritableLayer : BaseLayer
 
     public IEnumerable<IFeature> GetFeatures()
     {
-        return _cache;
+        // Enumerate instead of returning the set itself. As an ICollection the set would make
+        // ToList and ToArray read Count first and copy afterwards, which gives a null entry or
+        // an exception when another thread adds or removes a feature in between. Its enumerator
+        // is safe to use while the set changes.
+        foreach (var feature in _cache)
+            yield return feature;
     }
 
     public void Clear()
