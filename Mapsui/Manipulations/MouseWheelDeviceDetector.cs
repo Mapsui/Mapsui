@@ -49,6 +49,11 @@ public class MouseWheelDeviceDetector
     /// <summary>From this delta on, in pixels, the second event does not change the guess to touchpad.</summary>
     internal const double SecondEventMaxDeltaInPixels = 40;
 
+    private const long _domDeltaLine = 1;
+    private const long _domDeltaPage = 2;
+    private const double _pixelsPerLine = 40;
+    private const double _pixelsPerPage = 300;
+
     private MouseWheelDevice _device = MouseWheelDevice.Wheel;
     private bool _isFirstGuess; // The device was guessed from one event without proof, rule 3.
     private long _previousEventTime = long.MinValue;
@@ -59,6 +64,20 @@ public class MouseWheelDeviceDetector
     /// </summary>
     /// <param name="deltaInPixels">The vertical delta of the wheel event in pixels. The sign is not used.</param>
     public MouseWheelDevice Detect(double deltaInPixels) => Detect(deltaInPixels, Environment.TickCount64);
+
+    /// <summary>
+    /// Converts the delta of a browser wheel event to pixels, the unit that <see cref="Detect(double)"/> needs.
+    /// Most browsers report pixels. Firefox reports lines for a mouse wheel. The factors are those of OpenLayers:
+    /// 40 pixels for a line, which MapLibre GL JS uses as well, and 300 pixels for a page.
+    /// </summary>
+    /// <param name="delta">The deltaY of the wheel event.</param>
+    /// <param name="deltaMode">The deltaMode of the wheel event: 0 for pixels, 1 for lines, 2 for pages.</param>
+    public static double ToPixels(double delta, long deltaMode) => deltaMode switch
+    {
+        _domDeltaLine => delta * _pixelsPerLine,
+        _domDeltaPage => delta * _pixelsPerPage,
+        _ => delta,
+    };
 
     internal MouseWheelDevice Detect(double deltaInPixels, long timeInMilliseconds)
     {

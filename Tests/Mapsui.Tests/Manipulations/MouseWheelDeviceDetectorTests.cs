@@ -151,6 +151,15 @@ public class MouseWheelDeviceDetectorTests
         Assert.That(detector.Detect(10, 60), Is.EqualTo(MouseWheelDevice.Wheel));
     }
 
+    [TestCase(-100, 0, -100)] // Pixels, as Chromium and Safari report.
+    [TestCase(3, 1, 120)] // Three lines, a notch of a mouse wheel in Firefox.
+    [TestCase(-1, 2, -300)] // A page.
+    [TestCase(2.5, 0, 2.5)]
+    public void ToPixels_DeltaInModeOfBrowser_IsConvertedToPixels(double delta, long deltaMode, double expected)
+    {
+        Assert.That(MouseWheelDeviceDetector.ToPixels(delta, deltaMode), Is.EqualTo(expected));
+    }
+
     [TestCase(0.0)]
     [TestCase(double.NaN)]
     public void Detect_DeltaThatSaysNothing_DoesNotChangeTheGuess(double delta)

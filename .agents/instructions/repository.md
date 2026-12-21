@@ -58,7 +58,7 @@ Run `dotnet format` to apply these rules automatically.
 - Breaking cross-platform behavior or build configurations.
 
 ## Input that depends on the device
-- The right behaviour for a mouse wheel, touchpad, touch screen or pen differs per device and operating system, and most of these devices are not available to test on. Before designing such behaviour, read how MapLibre GL JS and OpenLayers handle it in their source, and take their rules and numbers instead of inventing thresholds. Record each rule and number with its source, in the code and in a decision record.
+- The right behaviour for a mouse wheel, touchpad, touch screen or pen differs per device and operating system, and most of these devices are not available to test on. Before designing such behaviour, read how MapLibre GL JS and OpenLayers handle it in their source, and take their rules and numbers instead of inventing thresholds. Record each rule and number with its source, in the code and in a decision record. The wheel zoom in Blazor is the example: `MouseWheelDeviceDetector` and `docs/decisions/0008-guess-the-wheel-device.md`.
 - To check zooming in the browser, use the Blazor sample (`Samples/Mapsui.Samples.Blazor`). Its page shows the resolution of the map in the element with id `resolution` and has a checkbox to switch between regular and continuous wheel zoom.
 
 ## Testing guidance

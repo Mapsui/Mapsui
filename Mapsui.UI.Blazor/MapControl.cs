@@ -121,7 +121,7 @@ public partial class MapControl : ComponentBase, IMapControl
 
     protected void OnMouseWheel(WheelEventArgs e)
     {
-        var deltaInPixels = ToPixels(e.DeltaY, e.DeltaMode);
+        var deltaInPixels = MouseWheelDeviceDetector.ToPixels(e.DeltaY, e.DeltaMode);
         if (deltaInPixels == 0)
             return; // A sideways scroll, for instance. This used to zoom out.
 
@@ -147,25 +147,6 @@ public partial class MapControl : ComponentBase, IMapControl
 
     private const double PixelsPerMouseWheelTick = 100;
     private const double TouchpadPinchFactor = 3;
-
-    /// <summary>
-    /// Converts the delta of a browser wheel event to pixels. Firefox reports lines for a mouse wheel. The
-    /// factors are those of OpenLayers; MapLibre GL JS uses the same 40 pixels for a line.
-    /// </summary>
-    private static double ToPixels(double delta, long deltaMode)
-    {
-        const long domDeltaLine = 1;
-        const long domDeltaPage = 2;
-        const double pixelsPerLine = 40;
-        const double pixelsPerPage = 300;
-
-        return deltaMode switch
-        {
-            domDeltaLine => delta * pixelsPerLine,
-            domDeltaPage => delta * pixelsPerPage,
-            _ => delta,
-        };
-    }
 
     private async Task<BoundingClientRect> BoundingClientRectAsync()
     {
