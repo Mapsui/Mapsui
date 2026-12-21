@@ -17,4 +17,4 @@ These are directions Mapsui may take, not promises. There are no dates: work hap
 - [ ] Centralized projections: https://github.com/Mapsui/Mapsui/issues/3122
 - [ ] Add support for GeoParquet https://github.com/Mapsui/Mapsui/issues/2282
 - [ ] Let Map be Disposable but not the MapControl https://github.com/Mapsui/Mapsui/issues/2703
-- [ ] For possible other options you could browse through the ['design discussion' tags](https://github.com/Mapsui/Mapsui/labels/design%20discussion).
+- [ ] Other candidates are in the [6.0 milestone](https://github.com/Mapsui/Mapsui/milestone/11).
