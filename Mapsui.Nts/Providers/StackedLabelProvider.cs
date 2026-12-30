@@ -18,6 +18,7 @@ public class StackedLabelProvider(IProvider provider, LabelStyle labelStyle, Pen
     private readonly LabelStyle _labelStyle = labelStyle;
     private const double _clusterMargin = 50;
 
+    /// <inheritdoc />
     public string? CRS { get; set; }
 
     private readonly Brush? _rectangleFill = rectangleFill;

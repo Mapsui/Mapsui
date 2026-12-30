@@ -22,6 +22,11 @@ public class ProjectingProvider : IProvider
     /// The CRS of the target. The source CRS will be projected to this target CRS. This should be equal to the
     /// CRS of the Map and the FetchInfo.CRS.
     /// </summary>
+    /// <remarks>
+    /// The source CRS is the <see cref="IProvider.CRS"/> of the wrapped provider, which has to be set. This
+    /// provider converts coordinates: on every fetch it copies the features that the wrapped
+    /// provider returns and projects the copies from the source CRS to this CRS. See https://mapsui.com/v5/projections/.
+    /// </remarks>
     public string? CRS { get; set; }
 
     public async Task<IEnumerable<IFeature>> GetFeaturesAsync(FetchInfo fetchInfo)

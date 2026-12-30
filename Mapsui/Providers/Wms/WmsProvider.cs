@@ -537,6 +537,7 @@ public class WmsProvider : IProvider, IProjectingProvider, ILayerFeatureInfo
 
     public Dictionary<string, string>? ExtraParams { get; set; }
 
+    /// <inheritdoc />
     public string? CRS { get; set; }
 
     public string? UserAgent { get; set; }

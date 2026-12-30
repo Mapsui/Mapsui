@@ -73,9 +73,7 @@ public class IndexedMemoryProvider : IProvider
         }
     }
 
-    /// <summary>
-    /// The spatial reference ID (CRS)
-    /// </summary>
+    /// <inheritdoc />
     public string? CRS
     {
         get

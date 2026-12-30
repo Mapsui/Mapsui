@@ -13,11 +13,15 @@ The applications may use different SkiaSharp versions, build configurations, map
 Set `Layer.Style = null`. In Mapsui a Style can be assigned to an ILayer and a Feature. A Layer is created with a default style which is rendered as a white dot for a `Point`, a black line for a `LineString` and a black outline for a `Polygon`. The `Layer.Style` applies to all features in the layer. If you work with a style on a feature the layer style is still drawn underneath.  
 
 ### The OpenStreetMap layer does not show 
-The most common reason is that the default user-agent used by the OpenStreetMap layer is blocked. The default user-agent gets blocked by OpenStreetMap at some point because there is always someone somewhere abusing the api. Within your app you need to use a user-agent that is specific to your app. We change the user agent from time to time so that the samples work but it will probably get blocked again at some point. Better not to wait until that happens and create your own user-agent right away.
+A common reason is that OpenStreetMap blocks the user-agent that your app sends. OpenStreetMap blocks a user-agent when it sees misuse, like downloading tiles in bulk, and it asks every app to identify itself with a user-agent of its own.
+
+If you pass no user-agent, `OpenStreetMap.CreateTileLayer` makes one from the name of your application: `user-agent-of-<application name>`. Older versions of Mapsui used one default for all apps, which was blocked more than once. The current default differs per application, but it tells OpenStreetMap nothing about who you are, and apps with the same name share it. So pass your own:
 
 ```csharp
 MapControl.Map.Layers.Add(OpenStreetMap.CreateTileLayer("your-user-agent"));
 ```
+
+The requirement comes from BruTile, the library that Mapsui uses to fetch tiles. Its documentation explains why it exists, what to put in the user-agent, and why it is not needed in the browser: [User-Agent in the BruTile documentation](https://brutile.github.io/BruTile/user-agent/).
 
 ### How do I set User-Agent or Referer headers on a tiled map source?
 Use the `configureHttpRequestMessage` parameter of `HttpTileSource` to add any HTTP headers, including `Referer`:
