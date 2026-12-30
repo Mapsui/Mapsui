@@ -2,7 +2,6 @@
 using Mapsui.Extensions;
 using Mapsui.Projections;
 using Mapsui.Widgets.InfoWidgets;
-using System;
 using System.Threading.Tasks;
 using VecTiles.Controls.Mapsui;
 using VecTiles.Controls.Mapsui.Extensions;
@@ -21,12 +20,6 @@ public sealed class VecTilesSample : ISample
 
     public string Name => "VecTiles";
     public string Category => "VecTiles";
-    // VecTiles.NET 0.6.0 could not run on the single-threaded browser runtime. 0.6.1 loads the style
-    // asynchronously. Tried in the Uno WebAssembly sample (2026-12): the style file loads, then no
-    // tile source, tiles, sprites or fonts are requested, and the map stays blank. The page does not freeze.
-    public string? HiddenReason => OperatingSystem.IsBrowser()
-        ? "VecTiles.NET stops after loading the style on the single-threaded browser runtime, so the map stays blank."
-        : null;
 
     public async Task<Map> CreateMapAsync()
     {
