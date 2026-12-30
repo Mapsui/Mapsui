@@ -21,7 +21,6 @@ public class MemoryProvider : IProvider
     /// <summary>
     /// Initializes a new instance of the MemoryProvider
     /// </summary>
-
     public MemoryProvider()
     {
         _snapshot = new Snapshot([], null);
