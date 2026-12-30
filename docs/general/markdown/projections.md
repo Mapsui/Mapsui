@@ -15,6 +15,11 @@ Geospatial projections are complex, and explaining them can be challenging due t
 
 In geospatial contexts, coordinate systems are referred to by their Coordinate Reference System (CRS). In Mapsui, both the `Map` and the `IProvider` have a CRS field to specify their coordinate systems.
 
+- `Map.CRS` is the coordinate system of the map. Everything that is drawn has to be in this coordinate system.
+- `IProvider.CRS` is a label. It says in which coordinate system the features are that the provider returns from `GetFeaturesAsync`, and in which coordinate system `GetExtent` is. Setting it does not convert anything. A provider with `CRS = "EPSG:4326"` returns lon/lat coordinates.
+
+The one exception is the `ProjectingProvider`. It wraps another provider, reads the `CRS` of that provider to know what it gets, and converts the features to its own `CRS`.
+
 ## Supported Coordinate Systems (CRSes)
 
 By default, Mapsui supports projections between three coordinate systems:
@@ -39,7 +44,24 @@ The `ProjectingProvider` picks up `ProjectionDefaults.Projection` automatically.
 
 ## The Most Common Scenario
 
-When using OpenStreetMap, the map is in SphericalMercator, but your geodata might be in lat/lon (e.g., a GPS track).
+When using OpenStreetMap, the map is in SphericalMercator, but your geodata might be in lat/lon (e.g., a GPS track). There are two ways to deal with this.
+
+### 1. Convert the data yourself, before you add it
+
+Convert the coordinates to the coordinate system of the map when you create the features. For SphericalMercator you can use `Mapsui.Projections.SphericalMercator.FromLonLat`:
+
+```csharp
+var point = SphericalMercator.FromLonLat(lon, lat).ToMPoint();
+var feature = new PointFeature(point);
+```
+
+Add the features to a `MemoryLayer` or a `MemoryProvider`. No CRS fields need to be set, and nothing is converted while the map is drawn. Use `SphericalMercator.ToLonLat` to go back, for example to show a position to the user.
+
+This also works for features that arrive while the application runs: convert each one before you add it.
+
+### 2. Let the `ProjectingProvider` convert the data
+
+Keep the data in its own coordinate system and let Mapsui convert it:
 
 1. Set `Map.CRS` to `"EPSG:3857"` if using SphericalMercator.
 2. Set the inner provider's `CRS` to `"EPSG:4326"` to indicate the source coordinate system.
@@ -50,7 +72,16 @@ var memoryProvider = new MemoryProvider(features) { CRS = "EPSG:4326" };
 var dataSource = new ProjectingProvider(memoryProvider) { CRS = "EPSG:3857" };
 ```
 
-The `ProjectingProvider` will handle the projection for you. Alternatively, you can manually project the data using `Mapsui.Projections.SphericalMercator.FromLonLat` and `ToLonLat` before adding it to a `MemoryLayer`, in which case no CRS fields need to be set.
+### Which one to use
+
+| | Convert yourself | `ProjectingProvider` |
+| --- | --- | --- |
+| When the conversion happens | Once, when you create the feature | Every time the layer fetches its data: the features in view are copied and converted |
+| The features on the map | The ones you created, so you can change them directly | Copies of the ones in the provider |
+| Changing the coordinate system of the map | You convert the data again | You change `Map.CRS` and the `CRS` of the `ProjectingProvider` |
+| Coordinate systems | Needs a conversion method, like `SphericalMercator.FromLonLat` | Any that the `IProjection` supports |
+
+Convert the data yourself when you create the features in code and the map stays in one coordinate system. That is the simplest and the fastest. Use the `ProjectingProvider` when the data comes from a source that you do not control, like a file or a service, or when the map has to work in more than one coordinate system.
 
 ## Remarks
 

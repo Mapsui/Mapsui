@@ -16,6 +16,7 @@ public class ObservableCollectionProvider<T> : IProvider where T : IFeatureProvi
     public ObservableCollection<T> Collection { get; }
     private readonly ConcurrentHashSet<T> _shadowCollection = new();
 
+    /// <inheritdoc />
     public string? CRS { get; set; } = "";
 
     public ObservableCollectionProvider(ObservableCollection<T> collection)

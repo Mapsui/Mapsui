@@ -75,9 +75,7 @@ public class IndexedMemoryProvider : IProvider
     public IReadOnlyList<IFeature> Features { get; private set; }
     public double SymbolSize { get; set; } = 64;
 
-    /// <summary>
-    /// The spatial reference ID (CRS)
-    /// </summary>
+    /// <inheritdoc />
     public string? CRS { get; set; }
 
 

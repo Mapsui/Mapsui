@@ -15,8 +15,18 @@ namespace Mapsui.Providers;
 public interface IProvider
 {
     /// <summary>
-    /// The spatial reference ID (CRS)
+    /// The coordinate reference system (CRS) of the features that <see cref="GetFeaturesAsync"/> returns, and of
+    /// <see cref="GetExtent"/>, for example "EPSG:4326".
     /// </summary>
+    /// <remarks>
+    /// This is a label. It tells the user of the provider in which coordinate system the data is. Setting it
+    /// does not convert anything: a provider with CRS "EPSG:4326" returns lon/lat coordinates. To show such
+    /// data on a map in another coordinate system, wrap the provider in a <see cref="ProjectingProvider"/>, or
+    /// convert the coordinates yourself before you add them. It can stay null when the data is in the
+    /// coordinate system of the map and no projection is involved. An implementation must not return features
+    /// in another coordinate system than its CRS says, because the <see cref="ProjectingProvider"/> would then
+    /// convert them a second time. See https://mapsui.com/v5/projections/.
+    /// </remarks>
     string? CRS { get; set; }
 
     /// <summary>

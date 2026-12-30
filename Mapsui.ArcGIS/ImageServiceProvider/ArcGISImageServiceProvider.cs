@@ -84,6 +84,7 @@ public class ArcGISImageServiceProvider : IProvider, IProjectingProvider
 
     public ICredentials? Credentials { get; set; }
 
+    /// <inheritdoc />
     public string? CRS { get; set; }
 
     /// <summary>
