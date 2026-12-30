@@ -39,6 +39,15 @@ Comments should explain *why*, not *what*. The code itself shows what is happeni
 - Good: `// Use relative coordinates to avoid float precision loss with large coordinate values`
 - Bad: `// Create path from polygon`
 
+## XML doc comments
+
+Public API members have XML doc comments. They show in IntelliSense and are what an AI assistant reads to learn the API.
+
+- **Write the explanation once, where the contract is defined:** on the interface member or the base class member.
+- **A member that implements or overrides it gets `/// <inheritdoc />`.** Do not copy the text, and do not rephrase it. Before writing a comment on such a member, read the comment on the interface or base class first, and improve that one if it falls short.
+- **Write an own comment only when the member means something else or adds something.** Then say what differs. Example: `IProvider.CRS` is the coordinate system of the data a provider returns, and the providers inherit that comment. `ProjectingProvider.CRS` is the target of the projection, so it has its own.
+- **A rule that the caller must know belongs in the comment**, in `<remarks>`, with a link to the documentation page for the longer story. A rule that is only on the documentation site is not seen at the place where the mistake is made.
+
 ## Extension methods
 
 - Always in an `Extensions/` folder.
