@@ -185,6 +185,18 @@ public class MemoryProviderTests
     }
 
     [Test]
+    public void TryGet_BoxedNumbers_MatchesByValue()
+    {
+        var feature = new PointFeature(1, 2) { ["number"] = 42 };
+        var provider = new MemoryProvider(feature);
+
+        var found = provider.TryGet("number", 42, out var result);
+
+        Assert.That(found, Is.True);
+        Assert.That(result, Is.SameAs(feature));
+    }
+
+    [Test]
     public async Task Add_ConcurrentCalls_AllFeaturesArePresentAsync()
     {
         var provider = new MemoryProvider();

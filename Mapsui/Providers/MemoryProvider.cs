@@ -230,7 +230,7 @@ public class MemoryProvider : IProvider
     {
         feature = null;
         if (value == null) return false;
-        var found = _snapshot.Features.FirstOrDefault(f => f[fieldName] == value);
+        var found = _snapshot.Features.FirstOrDefault(f => object.Equals(f[fieldName], value));
         if (found == null) return false;
         feature = found;
         return true;

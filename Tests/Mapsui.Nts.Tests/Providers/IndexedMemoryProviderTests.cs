@@ -222,6 +222,18 @@ public class IndexedMemoryProviderTests
     }
 
     [Test]
+    public void TryGet_BoxedNumbers_MatchesByValue()
+    {
+        var feature = new PointFeature(1, 2) { ["number"] = 42 };
+        var provider = new IndexedMemoryProvider(feature);
+
+        var found = provider.TryGet("number", 42, out var result);
+
+        Assert.That(found, Is.True);
+        Assert.That(result, Is.SameAs(feature));
+    }
+
+    [Test]
     public void TryGet_AfterModification_FindsCurrentFeatures()
     {
         var oldFeature = new PointFeature(1, 2) { ["name"] = "test" };
