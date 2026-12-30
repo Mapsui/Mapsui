@@ -68,9 +68,6 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
         PointerWheelChanged += MapControl_PointerWheelChanged;
 
-        KeyDown += MapControl_KeyDown;
-        KeyUp += MapControl_KeyUp;
-
         var orientationSensor = SimpleOrientationSensor.GetDefault();
         if (orientationSensor != null)
             orientationSensor.OrientationChanged += (s, e) => RunOnUIThread(() => Refresh());
@@ -81,22 +78,6 @@ public partial class MapControl : Grid, IMapControl, IDisposable
         RunOnUIThread(_renderControl.InvalidateRender);
     }
 
-    private void MapControl_KeyUp(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key == VirtualKey.Shift)
-        {
-            _shiftPressed = true;
-        }
-    }
-
-    private void MapControl_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key == VirtualKey.Shift)
-        {
-            _shiftPressed = false;
-        }
-    }
-
     private void OnManipulationCompleted(object sender, ManipulationCompletedRoutedEventArgs e)
     {
         RefreshData();
@@ -104,6 +85,7 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
     private void MapControl_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
+        UpdateShiftPressed(e);
         var screenPosition = e.GetCurrentPoint(this).Position.ToScreenPosition();
 
         if (OnPointerPressed([screenPosition]))
@@ -115,6 +97,7 @@ public partial class MapControl : Grid, IMapControl, IDisposable
         // This is a bit weird. The OnManipulationDelta event fires on both touch and mouse events
         // and deals with both properly, except for mouse hover events. This handler only deals with
         // hover events.
+        UpdateShiftPressed(e); // Before the return, because a drag is handled in OnManipulationDelta, which has no key state.
         if (!IsHovering(e))
             return;
         var position = e.GetCurrentPoint(this).Position.ToScreenPosition();
@@ -125,9 +108,14 @@ public partial class MapControl : Grid, IMapControl, IDisposable
 
     private void MapControl_PointerReleased(object sender, PointerRoutedEventArgs e)
     {
+        UpdateShiftPressed(e);
         var screenPosition = e.GetCurrentPoint(this).Position.ToScreenPosition();
         OnPointerReleased([screenPosition]);
     }
+
+    // The Shift state is read from the pointer events and not from KeyDown and KeyUp, because key events only
+    // arrive when the MapControl has the keyboard focus, and it is not a tab stop by default.
+    private void UpdateShiftPressed(PointerRoutedEventArgs e) => _shiftPressed = e.KeyModifiers.HasFlag(VirtualKeyModifiers.Shift);
 
     private bool IsHovering(PointerRoutedEventArgs e)
     {
