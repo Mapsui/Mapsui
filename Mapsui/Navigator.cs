@@ -172,6 +172,7 @@ public class Navigator
     public IReadOnlyList<double> Resolutions => OverrideResolutions ?? DefaultResolutions;
 
     public MouseWheelAnimation MouseWheelAnimation { get; } = new();
+    private readonly TouchpadZoomStepper _touchpadZoomStepper = new();
 
     public void MouseWheelZoomContinuous(double scaleFactor, ScreenPosition centerOfZoom)
     {
@@ -195,6 +196,38 @@ public class Navigator
 
         var resolution = Viewport.Resolution * scaleFactor;
         ZoomTo(resolution, centerOfZoom); // Not using animations for continuous zooming because the steps will be  small.
+    }
+
+    /// <summary>
+    /// Zooms on a wheel event of a touchpad. A touchpad sends many small events for one gesture, so the zoom is
+    /// in proportion to the delta: <see cref="Animations.MouseWheelAnimation.TouchpadTicksPerZoomLevel"/> ticks
+    /// zoom one level. Use <see cref="MouseWheelZoom"/> for the notches of a mouse wheel. In regular mode the
+    /// deltas are added up and the map steps to the next resolution for every whole zoom level. In continuous mode
+    /// (<see cref="Animations.MouseWheelAnimation.UseContinuousMouseWheelZoom"/>) every event zooms by its delta.
+    /// </summary>
+    /// <param name="mouseWheelTicks">The delta in mouse wheel ticks, where 1 tick is 100 pixels of a browser
+    /// wheel event. Positive zooms in.</param>
+    /// <param name="centerOfZoom">The position to zoom on.</param>
+    public void TouchpadZoom(double mouseWheelTicks, ScreenPosition centerOfZoom)
+        => TouchpadZoom(mouseWheelTicks, centerOfZoom, Environment.TickCount64);
+
+    internal void TouchpadZoom(double mouseWheelTicks, ScreenPosition centerOfZoom, long timeInMilliseconds)
+    {
+        if (mouseWheelTicks == 0 || !double.IsFinite(mouseWheelTicks))
+            return;
+
+        var zoomLevels = mouseWheelTicks / MouseWheelAnimation.TouchpadTicksPerZoomLevel;
+
+        if (MouseWheelAnimation.UseContinuousMouseWheelZoom)
+        {
+            // Zooming in one level halves the resolution.
+            MouseWheelZoomContinuous(Math.Pow(2, -zoomLevels), centerOfZoom);
+            return;
+        }
+
+        var step = _touchpadZoomStepper.GetStep(zoomLevels, timeInMilliseconds);
+        if (step != 0)
+            MouseWheelZoom(step, centerOfZoom);
     }
 
     public void MouseWheelZoom(int mouseWheelDelta, ScreenPosition centerOfZoom)

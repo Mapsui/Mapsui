@@ -26,6 +26,14 @@ public class MouseWheelAnimation
     /// </summary>
     public double ContinuousMouseWheelZoomStepSize { get; set; } = 0.1;
 
+    /// <summary>
+    /// The number of mouse wheel ticks a touchpad has to scroll to zoom one level, where 1 tick is 100 pixels of
+    /// a browser wheel event. Used by <see cref="Navigator.TouchpadZoom(double, Manipulations.ScreenPosition)"/>
+    /// in both wheel zoom modes. A lower value zooms faster. The default of 3 is the 300 pixels per zoom level
+    /// that OpenLayers uses for a touchpad.
+    /// </summary>
+    public double TouchpadTicksPerZoomLevel { get; set; } = 3;
+
     public double GetResolution(int mouseWheelDelta, double currentResolution, MMinMax? zoomBounds, IReadOnlyList<double> resolutions)
     {
         // If an animation is already running don't start from the current resolution, but from the 

@@ -128,6 +128,89 @@ public class NavigatorTests
     }
 
     [Test]
+    public void TouchpadZoom_SwipeOfSixTicks_ZoomsTwoLevels()
+    {
+        // Arrange
+        var navigator = CreateNavigatorWithResolutions();
+
+        // Act — 60 events of 0.11 tick (11 pixels in a browser), 16 milliseconds apart.
+        for (var i = 0; i < 60; i++)
+            navigator.TouchpadZoom(0.11, new ScreenPosition(50, 50), i * 16);
+
+        // Assert — three ticks for a zoom level.
+        Assert.That(navigator.Viewport.Resolution, Is.EqualTo(16));
+    }
+
+    [Test]
+    public void TouchpadZoom_SmallSwipe_DoesNotZoom()
+    {
+        // Arrange
+        var navigator = CreateNavigatorWithResolutions();
+
+        // Act
+        for (var i = 0; i < 20; i++)
+            navigator.TouchpadZoom(-0.11, new ScreenPosition(50, 50), i * 16);
+
+        // Assert
+        Assert.That(navigator.Viewport.Resolution, Is.EqualTo(64));
+    }
+
+    [Test]
+    public void TouchpadZoom_TicksPerZoomLevelOfOne_ZoomsFaster()
+    {
+        // Arrange
+        var navigator = CreateNavigatorWithResolutions();
+        navigator.MouseWheelAnimation.TouchpadTicksPerZoomLevel = 1;
+
+        // Act
+        for (var i = 0; i < 20; i++)
+            navigator.TouchpadZoom(-0.11, new ScreenPosition(50, 50), i * 16);
+
+        // Assert — two levels out.
+        Assert.That(navigator.Viewport.Resolution, Is.EqualTo(256));
+    }
+
+    [Test]
+    public void TouchpadZoom_ContinuousMode_ZoomsInProportionToTicks()
+    {
+        // Arrange
+        var navigator = CreateNavigatorWithResolutions();
+        navigator.MouseWheelAnimation.UseContinuousMouseWheelZoom = true;
+
+        // Act — 30 events of 0.11 tick are 3.3 ticks, which is 1.1 zoom level.
+        for (var i = 0; i < 30; i++)
+            navigator.TouchpadZoom(0.11, new ScreenPosition(50, 50), i * 16);
+
+        // Assert
+        Assert.That(navigator.Viewport.Resolution, Is.EqualTo(64 * Math.Pow(2, -1.1)).Within(1e-9));
+    }
+
+    [Test]
+    public void TouchpadZoom_ZoomLock_DoesNotZoom()
+    {
+        // Arrange
+        var navigator = CreateNavigatorWithResolutions();
+        navigator.ZoomLock = true;
+
+        // Act
+        navigator.TouchpadZoom(30, new ScreenPosition(50, 50), 0);
+
+        // Assert
+        Assert.That(navigator.Viewport.Resolution, Is.EqualTo(64));
+    }
+
+    private static Navigator CreateNavigatorWithResolutions()
+    {
+        var navigator = new Navigator();
+        navigator.SetSize(100, 100);
+        navigator.OverridePanBounds = new MRect(-100000, -100000, 100000, 100000);
+        navigator.OverrideResolutions = [256, 128, 64, 32, 16, 8, 4];
+        navigator.CenterOnAndZoomTo(new MPoint(0, 0), 64);
+        navigator.MouseWheelAnimation.Duration = 0; // Without animation the viewport shows the result at once.
+        return navigator;
+    }
+
+    [Test]
     public void MouseWheelZoom_ContinuousMode_PositiveDelta_DecreasesResolution()
     {
         // Arrange

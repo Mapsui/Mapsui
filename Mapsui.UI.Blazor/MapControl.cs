@@ -20,6 +20,7 @@ public partial class MapControl : ComponentBase, IMapControl
     private MapsuiJsInterop? _interop;
     private readonly ManipulationTracker _manipulationTracker = new();
     private ScreenPosition? _lastTouchPosition; // Workaround for missing TouchEnd position.
+    private readonly MouseWheelDeviceDetector _mouseWheelDeviceDetector = new();
 
     [Inject]
     private IJSRuntime? JsRuntime { get; set; }
@@ -120,10 +121,32 @@ public partial class MapControl : ComponentBase, IMapControl
 
     protected void OnMouseWheel(WheelEventArgs e)
     {
-        var mouseWheelDelta = (int)e.DeltaY * -1; // so that it zooms like on windows
+        var deltaInPixels = MouseWheelDeviceDetector.ToPixels(e.DeltaY, e.DeltaMode);
+        if (deltaInPixels == 0)
+            return; // A sideways scroll, for instance. This used to zoom out.
+
         var mousePosition = e.ToScreenPosition();
-        Map.Navigator.MouseWheelZoom(mouseWheelDelta, mousePosition);
+
+        // The browser does not tell whether a wheel event comes from a mouse wheel or a touchpad, so it is
+        // guessed. A notch of a mouse wheel zooms one step. A touchpad sends dozens of small events for one
+        // gesture, which each used to zoom a full step as well (issue #2033). They now zoom by their size.
+        // In the browser a positive deltaY is scrolling down, which zooms out, hence the minus signs below.
+        if (_mouseWheelDeviceDetector.Detect(deltaInPixels) == MouseWheelDevice.Wheel)
+        {
+            Map.Navigator.MouseWheelZoom(-Math.Sign(deltaInPixels), mousePosition);
+            return;
+        }
+
+        // A pinch on a touchpad arrives as wheel events with the ctrl key set, and with smaller deltas than a
+        // two finger scroll. OpenLayers multiplies them by 3 as well.
+        if (e.CtrlKey)
+            deltaInPixels *= TouchpadPinchFactor;
+
+        Map.Navigator.TouchpadZoom(-deltaInPixels / PixelsPerMouseWheelTick, mousePosition);
     }
+
+    private const double PixelsPerMouseWheelTick = 100;
+    private const double TouchpadPinchFactor = 3;
 
     private async Task<BoundingClientRect> BoundingClientRectAsync()
     {
