@@ -76,8 +76,13 @@ public class IndexedMemoryProvider : IProvider
     public double SymbolSize { get; set; } = 64;
 
     /// <summary>
-    /// The spatial reference ID (CRS)
+    /// The coordinate reference system (CRS) that the features in this provider are in, for example "EPSG:4326".
     /// </summary>
+    /// <remarks>
+    /// This is a label. Setting it does not convert the features. Leave it null when the features are in the
+    /// coordinate system of the map. When they are not, set it and wrap this provider in a
+    /// <see cref="ProjectingProvider"/>. See https://mapsui.com/v5/projections/.
+    /// </remarks>
     public string? CRS { get; set; }
 
 

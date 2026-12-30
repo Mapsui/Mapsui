@@ -84,6 +84,11 @@ public class Map : INotifyPropertyChanged, IDisposable
     /// Coordinate reference system (projection type of map).
     /// Default: "EPSG:3857" (SphericalMercator).
     /// </summary>
+    /// <remarks>
+    /// Everything that is drawn has to be in this coordinate system. The layers do not convert their data to it.
+    /// Data in another coordinate system has to be converted before it is added, or by a
+    /// <see cref="Providers.ProjectingProvider"/>. See https://mapsui.com/v5/projections/.
+    /// </remarks>
     public string? CRS { get; set; } = "EPSG:3857";
 
     /// <summary>
