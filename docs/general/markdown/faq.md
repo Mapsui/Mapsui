@@ -19,6 +19,8 @@ The most common reason is that the default user-agent used by the OpenStreetMap 
 MapControl.Map.Layers.Add(OpenStreetMap.CreateTileLayer("your-user-agent"));
 ```
 
+The requirement comes from BruTile, the library that Mapsui uses to fetch tiles. Its documentation explains why it exists, what to put in the user-agent, and why it is not needed in the browser: [User-Agent in the BruTile documentation](https://brutile.github.io/BruTile/user-agent/).
+
 ### How do I set User-Agent or Referer headers on a tiled map source?
 Use the `configureHttpRequestMessage` parameter of `HttpTileSource` to add any HTTP headers, including `Referer`:
 
