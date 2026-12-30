@@ -12,6 +12,8 @@ namespace Mapsui.Tests.Solution;
 // by a listed project but is not listed itself makes the NuGet restore in Visual Studio fail with
 // "Unable to find project information for ..." (NU1105). 'dotnet build' and 'dotnet restore' follow the
 // references anyway, so the CI builds of the filters do not notice a missing entry. These tests do.
+// A shared project (.shproj) that is not listed breaks nothing, but its files are then missing from
+// Solution Explorer, so it is required too.
 //
 // The project files are read as XML and are not evaluated by MSBuild, so the tests need no workloads.
 // The limits of that are described in docs/general/markdown/building-mapsui.md.
@@ -93,7 +95,8 @@ public class SolutionFilterTests
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Returns the ProjectReferences of a project as paths relative to the repository root. They are read from
+    /// Returns the ProjectReferences of a project, and the shared projects (.shproj) whose .projitems file it
+    /// imports, as paths relative to the repository root. They are read from
     /// the project file, from the files in the repository that it imports, and from the Directory.Build.props
     /// and Directory.Build.targets files above it. Conditions are ignored: Visual Studio needs a project that
     /// is referenced for only one target framework just as much.
@@ -133,8 +136,15 @@ public class SolutionFilterTests
                 if (import is null || import.Contains('$') || import.Contains('*'))
                     continue;
                 var importedFile = Normalize(Path.Combine(Path.GetDirectoryName(file)!, import));
-                if (ProjectFileExists(importedFile) && visited.Add(importedFile))
-                    files.Enqueue(importedFile);
+                if (!ProjectFileExists(importedFile) || !visited.Add(importedFile))
+                    continue;
+                files.Enqueue(importedFile);
+
+                // The files of a shared project are in a .projitems file, which the using project imports. The
+                // shared project itself (.shproj) is what Visual Studio shows, so it counts as referenced.
+                var sharedProject = Path.ChangeExtension(importedFile, ".shproj");
+                if (importedFile.EndsWith(".projitems", StringComparison.OrdinalIgnoreCase) && ProjectFileExists(sharedProject))
+                    references.Add(sharedProject);
             }
         }
 

@@ -23,6 +23,7 @@
       "Samples\\Mapsui.Samples.Common\\Mapsui.Samples.Common.csproj",
       "Samples\\Mapsui.Samples.Droid\\Mapsui.Samples.Droid.csproj",
       "Samples\\Mapsui.Samples.Eto\\Mapsui.Samples.Eto.csproj",
+      "Samples\\Mapsui.Samples.MapView\\Mapsui.Samples.MapView.shproj",
       "Samples\\Mapsui.Samples.Maui.MapView\\Mapsui.Samples.Maui.MapView.csproj",
       "Samples\\Mapsui.Samples.Maui\\Mapsui.Samples.Maui.csproj",
       "Samples\\Mapsui.Samples.UnoPlatform\\Mapsui.Samples.UnoPlatform.csproj",

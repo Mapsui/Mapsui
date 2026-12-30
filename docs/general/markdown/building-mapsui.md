@@ -32,7 +32,7 @@ Most work needs only the core libraries and the tests. They need the .NET SDK an
 
 ## Keeping the solution filters complete
 
-A solution filter must list every project that its projects reference, directly or through another project. Visual Studio loads only the listed projects. When a referenced project is not listed, the restore in Visual Studio fails with "Unable to find project information for ..." (NU1105). `dotnet build` and `dotnet restore` follow the references anyway, so the CI builds of the filters do not notice it.
+A solution filter must list every project that its projects reference, directly or through another project. That includes a shared project (`.shproj`) when one of its projects imports the `.projitems` file of that shared project. A missing shared project breaks no build, but its files are then missing from Solution Explorer. Visual Studio loads only the listed projects. When a referenced project is not listed, the restore in Visual Studio fails with "Unable to find project information for ..." (NU1105). `dotnet build` and `dotnet restore` follow the references anyway, so the CI builds of the filters do not notice it.
 
 When you add a project, or add a `ProjectReference` to an existing project:
 
@@ -49,7 +49,6 @@ The test (`Tests/Mapsui.Tests/Solution/SolutionFilterTests.cs`) runs in CI with 
 - A `ProjectReference` with a property or a wildcard in its path. The test fails on one and asks for a plain relative path.
 - A reference that an SDK or a NuGet package adds.
 - Whether a condition holds. Every `ProjectReference` counts, also one that applies to a single target framework.
-- A shared project (`.shproj`) that is not listed. That is allowed: the projects that import its `.projitems` file still build, and only its node in Solution Explorer is missing.
 - A filter that leaves out a project you wanted in it, when nothing in the filter references that project.
 
 ## Where the required setup is defined
