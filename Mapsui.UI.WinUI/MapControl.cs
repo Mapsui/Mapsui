@@ -10,7 +10,6 @@ using Microsoft.UI;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Shapes;
-using Windows.Devices.Sensors;
 using Windows.Foundation;
 using Windows.System;
 using LogLevel = Mapsui.Logging.LogLevel;
@@ -67,10 +66,6 @@ public partial class MapControl : Grid, IMapControl, IDisposable
         PointerReleased += MapControl_PointerReleased;
 
         PointerWheelChanged += MapControl_PointerWheelChanged;
-
-        var orientationSensor = SimpleOrientationSensor.GetDefault();
-        if (orientationSensor != null)
-            orientationSensor.OrientationChanged += (s, e) => RunOnUIThread(() => Refresh());
     }
 
     public void InvalidateCanvas()
