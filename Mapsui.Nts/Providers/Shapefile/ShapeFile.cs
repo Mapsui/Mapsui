@@ -491,9 +491,7 @@ public class ShapeFile : IProvider, IDisposable, IProviderExtended
         }
     }
 
-    /// <summary>
-    /// Gets or sets the spatial reference ID (CRS)
-    /// </summary>
+    /// <inheritdoc />
     public string? CRS { get; set; } = "";
 
     private void InitializeShape(string filename, bool fileBasedIndex)

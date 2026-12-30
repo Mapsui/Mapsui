@@ -240,6 +240,7 @@ public class GeoTiffProvider : IProvider, IDisposable
         return worldProperties;
     }
 
+    /// <inheritdoc />
     public string? CRS { get; set; } = "";
 
     public Task<IEnumerable<IFeature>> GetFeaturesAsync(FetchInfo fetchInfo)
