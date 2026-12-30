@@ -237,6 +237,18 @@ public class MemoryProvider : IProvider
     }
 
     /// <summary>
+    /// Search for a feature
+    /// </summary>
+    /// <param name="value">Value to search for</param>
+    /// <param name="fieldName">Name of the field to search in. This is the key of the T dictionary</param>
+    /// <returns>The feature with the matching value, or null if no feature matches</returns>
+    [Obsolete("Use TryGet instead.")]
+    public IFeature? Find(object? value, string fieldName)
+    {
+        return TryGet(fieldName, value, out var feature) ? feature : null;
+    }
+
+    /// <summary>
     /// BoundingBox of data set
     /// </summary>
     /// <returns>BoundingBox</returns>
