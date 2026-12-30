@@ -95,6 +95,8 @@ jobs:
       run: dotnet test Tests/Mapsui.Nts.Tests/bin/Debug/net9.0/Mapsui.Nts.Tests.dll --blame-hang-timeout:60s
     - name: Run Mapsui.Rendering.Skia.Tests
       run: dotnet test Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Mapsui.Rendering.Skia.Tests.dll --blame-hang-timeout:60s
+    - name: Run Mapsui.Experimental.VectorTiles.Tests
+      run: dotnet test Tests/Mapsui.Experimental.VectorTiles.Tests/bin/Debug/net9.0/Mapsui.Experimental.VectorTiles.Tests.dll --blame-hang-timeout:60s
     # Release Build
     # Forks have no release tags, so `git describe --tags` yields an empty version and the pack
     # steps fail with MSB4044. Fall back to a placeholder so CI is green on forks; upstream, where
@@ -156,6 +158,8 @@ jobs:
       run: dotnet test Tests/Mapsui.Nts.Tests/bin/Debug/net9.0/Mapsui.Nts.Tests.dll --blame-hang-timeout:60s
     - name: Run Mapsui.Rendering.Skia.Tests
       run: dotnet test Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Mapsui.Rendering.Skia.Tests.dll --blame-hang-timeout:60s
+    - name: Run Mapsui.Experimental.VectorTiles.Tests
+      run: dotnet test Tests/Mapsui.Experimental.VectorTiles.Tests/bin/Debug/net9.0/Mapsui.Experimental.VectorTiles.Tests.dll --blame-hang-timeout:60s
     # Release Build
     # Forks have no release tags, so `git describe --tags` yields an empty version and the pack
     # steps fail with MSB4044. Fall back to a placeholder so CI is green on forks; upstream, where
@@ -261,6 +265,8 @@ jobs:
       run: dotnet build --no-restore --configuration Debug Tests/Mapsui.Tests/Mapsui.Tests.csproj
     - name: Mapsui.UI.Maui.Tests
       run: dotnet build --no-restore --configuration Debug Tests/Mapsui.UI.Maui.Tests/Mapsui.UI.Maui.Tests.csproj
+    - name: Mapsui.Experimental.VectorTiles.Tests
+      run: dotnet build --no-restore --configuration Debug Tests/Mapsui.Experimental.VectorTiles.Tests/Mapsui.Experimental.VectorTiles.Tests.csproj
     # Run Tests
     - name: Run Mapsui.Tests
       run: dotnet test Tests/Mapsui.Tests/bin/Debug/net9.0/Mapsui.Tests.dll --blame-hang-timeout:60s
@@ -268,5 +274,7 @@ jobs:
       run: dotnet test Tests/Mapsui.Nts.Tests/bin/Debug/net9.0/Mapsui.Nts.Tests.dll --blame-hang-timeout:60s
     - name: Run Mapsui.Rendering.Skia.Tests
       run: dotnet test Tests/Mapsui.Rendering.Skia.Tests/bin/Debug/net9.0/Mapsui.Rendering.Skia.Tests.dll --blame-hang-timeout:60s
+    - name: Run Mapsui.Experimental.VectorTiles.Tests
+      run: dotnet test Tests/Mapsui.Experimental.VectorTiles.Tests/bin/Debug/net9.0/Mapsui.Experimental.VectorTiles.Tests.dll --blame-hang-timeout:60s
     - name: Run Mapsui.UI.Maui.Tests
       run: dotnet test Tests/Mapsui.UI.Maui.Tests/bin/Debug/net9.0-windows10.0.19041.0/Mapsui.UI.Maui.Tests.dll --blame-hang-timeout:60s
