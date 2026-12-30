@@ -82,7 +82,8 @@ public class MemoryProvider : IProvider
     }
 
     /// <summary>
-    /// Adds a feature to this data source
+    /// Adds a feature to this data source.
+    /// For adding more than a few features, use <see cref="AddRange"/> instead - it is more efficient.
     /// </summary>
     /// <param name="feature">Feature to add</param>
     public void Add(IFeature feature)
