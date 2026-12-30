@@ -20,6 +20,7 @@ These instructions guide any coding agent working in this repository.
 - When a build or restore fails on SDKs, workloads or platform tools, read [Building Mapsui](../../docs/general/markdown/building-mapsui.md) before trying fixes.
 - Check formatting with the same `dotnet format ... --verify-no-changes` commands used by CI.
 - Respect solution/project configurations and any Directory.Build.props/targets.
+- When you add a project or a `ProjectReference`, update `Mapsui.slnx` and every solution filter (`Mapsui.*.slnf`) that needs the project, then run `dotnet test Tests/Mapsui.Tests --filter "FullyQualifiedName~SolutionFilterTests"`. See *Keeping the solution filters complete* in [Building Mapsui](../../docs/general/markdown/building-mapsui.md).
 
 ## Style and quality
 - Follow the repo's .editorconfig and analyzers where present.

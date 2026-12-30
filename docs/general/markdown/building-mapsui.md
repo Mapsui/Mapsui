@@ -30,6 +30,28 @@ Most work needs only the core libraries and the tests. They need the .NET SDK an
 - The other solution filters (`Mapsui.*.slnf` in the repository root) each cover one UI framework, for example `Mapsui.Wpf.slnf` or `Mapsui.Avalonia.slnf`.
 - `Mapsui.slnx` contains everything. It builds only on a Windows machine with all workloads installed.
 
+## Keeping the solution filters complete
+
+A solution filter must list every project that its projects reference, directly or through another project. Visual Studio loads only the listed projects. When a referenced project is not listed, the restore in Visual Studio fails with "Unable to find project information for ..." (NU1105). `dotnet build` and `dotnet restore` follow the references anyway, so the CI builds of the filters do not notice it.
+
+When you add a project, or add a `ProjectReference` to an existing project:
+
+- Add a new project to `Mapsui.slnx`, and to every solution filter that should show it.
+- Add the referenced project to every solution filter that lists a project that now needs it. A reference from a widely used project, such as `Mapsui.Samples.Common`, affects almost all filters.
+- Run the test that checks this. It names the filter, the missing project and the line to add:
+
+```powershell
+dotnet test Tests/Mapsui.Tests --filter "FullyQualifiedName~SolutionFilterTests"
+```
+
+The test (`Tests/Mapsui.Tests/Solution/SolutionFilterTests.cs`) runs in CI with the other tests of `Mapsui.Tests`. It reads the project files as XML and does not run MSBuild, so it needs no workloads. This is what it does not see:
+
+- A `ProjectReference` with a property or a wildcard in its path. The test fails on one and asks for a plain relative path.
+- A reference that an SDK or a NuGet package adds.
+- Whether a condition holds. Every `ProjectReference` counts, also one that applies to a single target framework.
+- A shared project (`.shproj`) that is not listed. That is allowed: the projects that import its `.projitems` file still build, and only its node in Solution Explorer is missing.
+- A filter that leaves out a project you wanted in it, when nothing in the filter references that project.
+
 ## Where the required setup is defined
 
 This page does not list version numbers, because they change. These files are the source of truth:
