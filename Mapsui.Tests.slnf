@@ -3,6 +3,7 @@
     "path": "Mapsui.slnx",
     "projects": [
       "Mapsui.ArcGIS\\Mapsui.ArcGIS.csproj",
+      "Mapsui.Experimental.Rendering.Skia\\Mapsui.Experimental.Rendering.Skia.csproj",
       "Mapsui.Experimental.VectorTiles\\Mapsui.Experimental.VectorTiles.csproj",
       "Mapsui.Experimental\\Mapsui.Experimental.csproj",
       "Mapsui.Extensions\\Mapsui.Extensions.csproj",
@@ -10,6 +11,7 @@
       "Mapsui.Rendering.Skia\\Mapsui.Rendering.Skia.csproj",
       "Mapsui.Tiling\\Mapsui.Tiling.csproj",
       "Mapsui.UI.MapView\\Mapsui.UI.MapView.shproj",
+      "Mapsui.UI.Maui\\Mapsui.UI.Maui.csproj",
       "Mapsui.UI.Shared\\Mapsui.UI.Shared.shproj",
       "Mapsui\\Mapsui.csproj",
       "Samples\\Mapsui.Samples.Common\\Mapsui.Samples.Common.csproj",
